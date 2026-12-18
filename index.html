@@ -456,7 +456,7 @@ async function pwHash(email,pw){
 }
 let data=null, loading=false, confirmKey=null;
 async function refresh(){ if(!acct||loading) return; loading=true; const r=await call('dashboard'); loading=false;
-  if(r.ok){ data=r; acct.user=r.user; local.set('account',acct); render(); if(!avatarsLoaded) loadAvatars(); } else if(!r.signedOut){ toast(r.error); } }
+  if(r.ok){ data=r; acct.user=r.user; local.set('account',acct); render(); if(!avatarsLoaded) loadAvatars(); saveAuthForApp(); } else if(!r.signedOut){ toast(r.error); } }
 async function act(action, body, okMsg){ const r=await call(action,body); if(!r.ok){ toast(r.error); return null; } if(okMsg) toast(okMsg); await refresh(); return r; }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && acct && !selfManaged()) refresh(); });
 setInterval(()=>{ if(acct && !document.hidden && !selfManaged()) refresh(); },120000);
@@ -1226,6 +1226,7 @@ function mailSettingsView(main){
     main.replaceChildren(el('section',{class:'card form'}, el('h2',{class:'sec',style:'margin:0',textContent:'Mail settings'}),
       el('div',{},'Your Lumen address: ',el('b',{textContent:res.me})),
       el('label',{class:'toggle'},box,el('span',{},'Email me at ',el('b',{textContent:acct.user.email}),' when I get Lumen mail')),
+      el('span',{class:'fine'},'Want pop-ups on your phone instead? Turn on notifications on the ',el('a',{href:'#/account',textContent:'Account page'}),'. Then the emails stop.'),
       el('div',{class:'fine',style:'display:grid;gap:6px'},
         el('span',{textContent:'• Inside Lumen you can write to your teachers and classmates.'}),
         el('span',{textContent:'• You can also write to real email addresses (like a parent’s Gmail). Those are sent from Lumen’s mail server ('+res.server+') with your name, and replies come back here.'}),
@@ -1246,6 +1247,7 @@ function accountView(page){
       el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'}, el('button',{class:'btn ghost small',type:'button',textContent:'Change picture',onclick:pickAvatar}),
         avatarMap.byEmail[acct.user.email]?el('button',{class:'btn ghost small',type:'button',textContent:'Remove picture',onclick:async()=>{ await call('setAvatar',{data:''}); await loadAvatars(); delete avatarMap.byEmail[acct.user.email]; render(); }}):null)),
     el('div',{style:'display:grid;gap:6px'}, el('b',{textContent:'Theme'}), el('div',{class:'seg'}, [['system','Match device'],['light','Light'],['dark','Dark']].map(([k,l])=>el('button',{type:'button','aria-pressed':String(local.get('theme','system')===k),textContent:l,onclick:()=>{ local.set('theme',k); applyTheme(); render(); }})))),
+    pushBox(),
     installBox(),
     el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'}, el('button',{class:'btn ghost',type:'button',textContent:'Sign out',onclick:async()=>{ await call('logout'); signOut(); }}), el('button',{class:'btn ghost',type:'button',textContent:'Delete account…',onclick:()=>{ delForm.hidden=false; }})), delForm));
 }
@@ -1257,6 +1259,32 @@ async function pickAvatar(){
       g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size); out=cv.toDataURL('image/jpeg',q); if(out.length<28000) break; size=Math.round(size*.8); q-=.1; }
     const r=await call('setAvatar',{data:out}); if(!r.ok) return toast(r.error); avatarMap.byEmail[acct.user.email]=out; toast('Picture saved.'); render(); loadAvatars(); };
   inp.click(); }
+/* ---------------- phone notifications ---------------- */
+// The app helper (sw.js) needs your sign-in to ask Lumen what's new when a notification arrives.
+function saveAuthForApp(){ if(!('caches' in window)) return; caches.open('lumen-auth').then(c=>acct?c.put('./__auth',new Response(JSON.stringify({token:acct.token,api:API}))):c.delete('./__auth')).catch(()=>{}); }
+function b64uToBytes(x){ x=x.replace(/-/g,'+').replace(/_/g,'/'); while(x.length%4) x+='='; return Uint8Array.from(atob(x),ch=>ch.charCodeAt(0)); }
+const pushReady=()=>'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+async function enablePush(){
+  try{ const perm=await Notification.requestPermission(); if(perm!=='granted') return toast('Notifications weren’t allowed.');
+    const reg=await navigator.serviceWorker.ready, k=await call('pushKey'); if(!k.ok) return toast(k.error);
+    let sub=await reg.pushManager.getSubscription(); if(!sub) sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64uToBytes(k.key)});
+    const r=await call('pushSubscribe',{endpoint:sub.endpoint}); if(!r.ok) return toast(r.error);
+    saveAuthForApp(); toast('Notifications are on!'); render();
+  }catch(e){ toast('Couldn’t turn on notifications: '+(e.message||e)); } }
+function pushBox(){
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent), standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  const box=el('div',{style:'display:grid;gap:6px'}, el('b',{textContent:'Phone notifications'}));
+  if(!pushReady()){ box.append(el('span',{class:'fine',textContent:ios&&!standalone?'On iPhone: add Lumen to your Home Screen first (see below), open the app from there, then turn notifications on here.':'This browser can’t show notifications.'})); return box; }
+  const status=el('span',{class:'fine',textContent:'Checking…'}), btns=el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'}); box.append(status,btns);
+  navigator.serviceWorker.ready.then(reg=>reg.pushManager.getSubscription()).then(sub=>{
+    if(sub && Notification.permission==='granted'){ status.textContent='On for this device. You’ll get pop-ups for mail, assignments, grades, announcements and replies, instead of emails.';
+      btns.replaceChildren(el('button',{class:'btn ghost small',type:'button',textContent:'Send a test',onclick:async()=>{ const r=await call('pushTest'); toast(r.ok?'Sent! It should pop up in a few seconds.':r.error); }}),
+        el('button',{class:'btn ghost small',type:'button',textContent:'Turn off',onclick:async()=>{ await call('pushUnsubscribe',{endpoint:sub.endpoint}); await sub.unsubscribe(); toast('Notifications are off for this device.'); render(); }})); }
+    else if(Notification.permission==='denied') status.textContent='Notifications are blocked for Lumen. Allow them in your phone or browser settings, then come back.';
+    else { status.textContent='Get a pop-up when you get mail, new assignments, grades, announcements and replies.'; btns.replaceChildren(el('button',{class:'btn lamp small',type:'button',textContent:'Turn on notifications',onclick:enablePush})); }
+  }).catch(()=>{ status.textContent='Notifications aren’t available here.'; });
+  return box; }
+
 let installEvt=null; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; if(route().name==='account') render(); });
 function installBox(){
   const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
@@ -1265,7 +1293,7 @@ function installBox(){
   return el('div',{style:'display:grid;gap:6px'}, el('b',{textContent:'Get the Lumen app'}),
     installEvt?el('div',{},el('button',{class:'btn lamp small',type:'button',textContent:'Install Lumen',onclick:async()=>{ installEvt.prompt(); await installEvt.userChoice; installEvt=null; render(); }})):
     el('span',{class:'fine',textContent:ios?'On iPhone or iPad: tap the Share button in Safari, then “Add to Home Screen”.':'On a phone: open your browser menu and tap “Install app” or “Add to Home screen”. On a computer: click the install icon in the address bar.'})); }
-function signOut(){ acct=null; data=null; local.set('account'); try{ localStorage.removeItem('hwhq.account'); }catch(e){} location.hash='#/'; render(); }
+function signOut(){ acct=null; data=null; saveAuthForApp(); local.set('account'); try{ localStorage.removeItem('hwhq.account'); }catch(e){} location.hash='#/'; render(); }
 
 /* ---------------- sign in / sign up ---------------- */
 let role='student', pending=null, authPane='in';
