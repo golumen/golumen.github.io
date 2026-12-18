@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Lumen Admin</title>
+<link rel="icon" href="../icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Lumen Admin: the school office view. Same identity as Lumen (indigo + amber lamp), but a top bar instead of the rail. */
+:root{
+  --rail:#17153a; --rail-ink:#d9d6ff; --rail-dim:#8f8bc4; --lamp:#ffb627; --lamp-ink:#2b1a00;
+  --bg:#f6f5fb; --paper:#ffffff; --ink:#1b1930; --muted:#666384; --line:#e4e2ef; --field:#f6f5fb;
+  --accent:#5b4dd6; --accent-ink:#ffffff; --accent-soft:#ecebfd;
+  --late:#d33a4f; --late-bg:#fde8ec; --soon:#b56a00; --soon-bg:#fff3d9; --ok:#178a5a; --ok-bg:#e0f5ea;
+  --display:"Sora","Avenir Next",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --r:14px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
+  --rail:#0d0c22; --rail-ink:#dcd9ff; --rail-dim:#8a86bd; --bg:#12111f; --paper:#1b1a2e; --ink:#ecebf7; --muted:#a09dbb; --line:#2c2a45; --field:#14132a;
+  --accent:#8f84ff; --accent-ink:#120f2e; --accent-soft:#25224a; --late:#ff7088; --late-bg:#3b1822; --soon:#f4b95d; --soon-bg:#33270f; --ok:#4fd49a; --ok-bg:#112f20; color-scheme:dark}}
+:root[data-theme=dark]{
+  --rail:#0d0c22; --rail-ink:#dcd9ff; --rail-dim:#8a86bd; --bg:#12111f; --paper:#1b1a2e; --ink:#ecebf7; --muted:#a09dbb; --line:#2c2a45; --field:#14132a;
+  --accent:#8f84ff; --accent-ink:#120f2e; --accent-soft:#25224a; --late:#ff7088; --late-bg:#3b1822; --soon:#f4b95d; --soon-bg:#33270f; --ok:#4fd49a; --ok-bg:#112f20; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer} button:disabled{opacity:.55;cursor:default}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h1{font-size:26px;font-weight:800} h2{font-size:17px;font-weight:700}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.btn{border:0;border-radius:10px;padding:9px 16px;font-weight:700;background:var(--accent);color:var(--accent-ink);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+.btn:hover:not(:disabled){filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.lamp{background:var(--lamp);color:var(--lamp-ink)}
+.btn.danger{background:var(--late);color:#fff}
+.btn.small{padding:6px 10px;font-size:13px}
+.linkbtn{background:none;border:0;padding:0;color:var(--accent);font-weight:600;text-decoration:underline;text-underline-offset:2px}
+.err{color:var(--late);font-size:13.5px;font-weight:600;min-height:1em;margin:0}
+.muted{color:var(--muted)} .fine{font-size:12.5px;color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.pill{display:inline-flex;align-items:center;border-radius:999px;padding:2px 9px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.p-late{background:var(--late-bg);color:var(--late)} .p-soon{background:var(--soon-bg);color:var(--soon)} .p-ok{background:var(--ok-bg);color:var(--ok)} .p-acc{background:var(--accent-soft);color:var(--accent)} .p-dim{background:var(--field);color:var(--muted);border:1px solid var(--line)}
+.st-present{--st:var(--ok);--stb:var(--ok-bg)} .st-late{--st:var(--soon);--stb:var(--soon-bg)} .st-absent{--st:var(--late);--stb:var(--late-bg)} .st-excused{--st:var(--accent);--stb:var(--accent-soft)}
+.stpill{background:var(--stb,var(--field));color:var(--st,var(--muted))}
+
+/* top bar */
+.top{background:var(--rail);color:var(--rail-ink);position:sticky;top:0;z-index:10;padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.topin{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:14px;min-height:60px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--display);font-weight:800;font-size:18px;color:#fff;text-decoration:none}
+.brand small{font-family:var(--body);font-weight:700;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--lamp);border:1px solid rgba(255,182,39,.5);border-radius:6px;padding:1px 6px}
+.nav{display:flex;gap:2px;flex:1;overflow-x:auto}
+.nav a{color:var(--rail-dim);text-decoration:none;font-weight:700;font-size:14px;padding:18px 12px 16px;border-bottom:3px solid transparent;white-space:nowrap}
+.nav a[aria-current=page]{color:#fff;border-bottom-color:var(--lamp)}
+.who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--rail-dim)}
+.who button{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--rail-ink);border-radius:8px;padding:5px 10px;font-weight:600;font-size:13px}
+@media (max-width:760px){.topin{gap:0}.brand{padding:12px 0}.who{margin-left:auto}.nav{order:3;flex-basis:100%;margin:0 -4px}.nav a{padding:10px 10px 9px}}
+main{max-width:1180px;margin:0 auto;padding:26px max(16px,env(safe-area-inset-right)) 70px max(16px,env(safe-area-inset-left))}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+.head p{margin:4px 0 0;color:var(--muted)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar input[type=date]{width:auto}
+
+/* stats */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:18px}
+@media (max-width:760px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;border-top:4px solid var(--st,var(--accent))}
+.tile b{display:block;font-family:var(--display);font-size:30px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.1}
+.tile span{font-size:13px;color:var(--muted);font-weight:600}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+@media (max-width:980px){.cols{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:16px}
+.ghead{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 0 8px 4px;display:flex;gap:8px;align-items:center}
+
+/* rows */
+.list{display:grid;gap:6px}
+.row{display:flex;align-items:center;gap:12px;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:11px 14px;text-decoration:none;color:inherit;min-width:0;flex-wrap:wrap}
+a.row:hover,button.row:hover{border-color:var(--accent)}
+button.row{width:100%;text-align:left}
+.row .tx{flex:1;min-width:0}
+.row .tx b{display:block;overflow-wrap:anywhere}
+.row .tx small{color:var(--muted);font-size:12.5px;display:block;overflow-wrap:anywhere}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.av{border-radius:50%;display:inline-grid;place-items:center;background:hsl(var(--ah,250) 50% 46%);color:#fff;font-weight:700;flex:none;line-height:1}
+.empty{text-align:center;padding:30px 18px;color:var(--muted)}
+.empty strong{display:block;font-family:var(--display);font-size:18px;color:var(--ink);margin-bottom:4px}
+.dot{width:10px;height:10px;border-radius:50%;flex:none;background:var(--cc)}
+
+/* tables */
+.tscroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{font-size:12px;color:var(--muted);font-weight:700;white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+
+/* forms */
+.form{display:grid;gap:12px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:7px 12px;font-weight:700;font-size:13px;color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;max-height:220px;overflow:auto;padding:8px;border:1px solid var(--line);border-radius:10px;background:var(--field)}
+.checks label{display:flex;gap:8px;align-items:center;font-size:13.5px}
+.pwrow{display:flex;gap:8px}
+.made{border:2px solid var(--ok);background:var(--ok-bg)}
+.made code{font-size:15px;font-weight:700;background:var(--paper);border-radius:6px;padding:2px 6px}
+.editor{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:12px}
+
+/* sign in */
+.signin{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 0%,#2e2a75 0%,var(--rail) 60%)}
+.signin .card{width:100%;max-width:400px;padding:26px}
+.signin h1{font-size:22px;margin:14px 0 4px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:600;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media print{.top,.noprint{display:none!important}main{padding:0}}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast" role="status" hidden></div>
+<script>
+'use strict';
+const SERVER = 'https://script.google.com/macros/s/AKfycbytYEBGJNHwPbjiuylXiWp_qe_uicwuoNn2qsEL0IbiJgD1r7o_vTP4Gx54zJqLUMbb/exec';
+const LOCAL = location.protocol==='file:' || /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const qs = new URLSearchParams(location.search);
+const API = (LOCAL && qs.get('server')) || SERVER;
+
+/* ---------- helpers ---------- */
+const $ = id => document.getElementById(id);
+const el = (tag, props={}, ...kids) => { const e=document.createElement(tag);
+  for(const k in props){ const v=props[k]; if(v==null||v===false) continue; if(k==='class') e.className=v; else if(k==='style') e.style.cssText=v; else if(k.startsWith('on')) e.addEventListener(k.slice(2),v); else if(k in e && k!=='list' && k!=='form') e[k]=v; else e.setAttribute(k,v); }
+  for(const c of kids.flat()) if(c!=null && c!==false) e.append(c); return e; };
+const pad = n => String(n).padStart(2,'0');
+const ymd = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse = s => { const [y,m,d]=s.split('-').map(Number); return new Date(y,m-1,d); };
+const addDays = (d,n) => { const x=new Date(d); x.setDate(x.getDate()+n); return x; };
+const dayLabel = d => parse(d).toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+const shortDay = d => parse(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+const local = { get(k,d){ try{ const v=localStorage.getItem('lumen.'+k); return v?JSON.parse(v):d; }catch(e){ return d; } }, set(k,v){ try{ v===undefined?localStorage.removeItem('lumen.'+k):localStorage.setItem('lumen.'+k,JSON.stringify(v)); }catch(e){} } };
+let toastT; function toast(m){ const t=$('toast'); t.textContent=m; t.hidden=false; clearTimeout(toastT); toastT=setTimeout(()=>t.hidden=true,3600); }
+function letter(p){ return p>=93?'A':p>=90?'A-':p>=87?'B+':p>=83?'B':p>=80?'B-':p>=77?'C+':p>=73?'C':p>=70?'C-':p>=60?'D':'F'; }
+function initials(n){ return String(n||'?').replace(/^(mr|mrs|ms|miss|mx|dr|coach)\.?\s+/i,'').split(/[\s@.]+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?'; }
+function hue(s){ let h=0; for(const ch of String(s)) h=(h*31+ch.charCodeAt(0))%360; return h; }
+const avatar = (name,key,size=32) => el('span',{class:'av','aria-hidden':'true',style:'width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.4)+'px;--ah:'+hue(key||name),textContent:initials(name)});
+const ST = [['present','Present'],['late','Late'],['absent','Absent'],['excused','Excused']];
+const stName = s => (ST.find(x=>x[0]===s)||[0,s])[1];
+function totals(recs){ const t={present:0,late:0,absent:0,excused:0}; recs.forEach(r=>{ if(r.status in t) t[r.status]++; }); const all=t.present+t.late+t.absent+t.excused, counted=all-t.excused; t.days=all; t.pct=!all?null:counted?Math.round(100*(t.present+t.late)/counted):100; return t; }
+const pctPill = p => p==null ? el('span',{class:'fine',textContent:'–'}) : el('span',{class:'pill '+(p>=90?'p-ok':p>=80?'p-soon':'p-late'),textContent:p+'%'});
+function makePassword(){ const w=['sun','maple','river','cloud','tiger','piano','comet','lemon','otter','rocket','cedar','pixel','meadow','falcon','ember','harbor']; const a=new Uint32Array(3); crypto.getRandomValues(a); return w[a[0]%w.length]+'-'+w[a[1]%w.length]+'-'+(a[2]%90+10); }
+function download(name, text){ const url=URL.createObjectURL(new Blob(['﻿'+text],{type:'text/csv'})); const a=el('a',{href:url}); a.download=name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
+const csvCell = v => { v=String(v==null?'':v); if(/^[=+\-@]/.test(v)) v="'"+v; return /[",\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v; };
+
+/* ---------- server ---------- */
+let acct = local.get('admin', null);
+async function call(action, body={}){
+  try{ const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({app:'lumen',action,token:acct&&acct.token},body))});
+    const j=await r.json(); if((j.signedOut||j.notAdmin) && acct && !['login','logout','adminMe'].includes(action)){ signOutLocal(j.notAdmin?'That account isn’t a school admin.':'Please sign in again.'); } return j;
+  }catch(e){ return {ok:false,error:'Can’t reach Lumen. Check your internet and try again.'}; }
+}
+async function pwHash(email,pw){
+  const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(pw),'PBKDF2',false,['deriveBits']);
+  const bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:new TextEncoder().encode('homework-hq-v1:'+email),iterations:200000},key,256);
+  return [...new Uint8Array(bits)].map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+let school=null, signInMsg='';
+function signOutLocal(msg){ acct=null; local.set('admin'); school=null; signInMsg=msg||''; render(); }
+async function loadSchool(){ const r=await call('adminData'); if(r.ok){ school=r; render(); } else if(!r.signedOut&&!r.notAdmin) toast(r.error); return r; }
+const userBy = email => school.users.find(u=>u.email===email);
+const nameOf = email => { const u=userBy(email); return u&&u.verified ? u.name : email; };
+const classBy = id => school.classes.find(c=>c.id===id);
+const classLabel = c => c.name+(c.period?' · '+c.period:'');
+function allStudents(){   // accounts with role student + emails on a roster with no account yet
+  const out=new Map(); school.users.filter(u=>u.role==='student').forEach(u=>out.set(u.email,u));
+  school.classes.forEach(c=>c.students.forEach(e=>{ if(!out.has(e) && !(userBy(e)&&userBy(e).verified)) out.set(e,{email:e,name:'',role:'student',verified:false,invitedOnly:true}); }));
+  return [...out.values()].sort((a,b)=>(a.name||a.email).localeCompare(b.name||b.email));
+}
+const classesOf = email => school.classes.filter(c=>c.students.includes(email));
+
+/* ---------- routing ---------- */
+const route = () => { const p=location.hash.replace(/^#\/?/,'').split('/').map(decodeURIComponent); return {name:p[0]||'today', a:p[1]}; };
+addEventListener('hashchange',()=>{ render(); scrollTo(0,0); });
+let dayCache={}, dayDate=ymd(new Date()), studentCache={};
+
+function render(){
+  const root=$('root');
+  if(!acct){ root.replaceChildren(signInView()); return; }
+  const r=route(), tabs=[['today','Today'],['students','Students'],['classes','Teachers & classes'],['accounts','Accounts']];
+  const main=el('main',{});
+  root.replaceChildren(el('header',{class:'top'}, el('div',{class:'topin'},
+    el('a',{class:'brand',href:'#/today'}, el('img',{src:'../icon-192.png',alt:'',width:30,height:30,style:'border-radius:8px'}), 'Lumen', el('small',{textContent:'Admin'})),
+    el('nav',{class:'nav','aria-label':'Admin'}, tabs.map(([k,l])=>el('a',{href:'#/'+k,'aria-current':r.name===k?'page':null,textContent:l}))),
+    el('div',{class:'who'}, el('span',{textContent:acct.user.name}), el('button',{type:'button',textContent:'Sign out',onclick:async()=>{ await call('logout'); signOutLocal(); }})))), main);
+  if(!school){ main.append(el('div',{class:'empty card'},el('strong',{textContent:'Loading your school…'}))); loadSchool(); return; }
+  document.title='Lumen Admin';
+  ({today:todayView, students:studentsView, classes:classesView, accounts:accountsView}[r.name]||todayView)(main, r);
+}
+
+/* ---------- sign in ---------- */
+function signInView(){
+  const em=el('input',{type:'email',id:'em',autocomplete:'username',required:true}), pw=el('input',{type:'password',id:'pw',autocomplete:'current-password',required:true}), err=el('p',{class:'err',textContent:signInMsg}), go=el('button',{class:'btn',style:'width:100%',textContent:'Sign in'});
+  const f=el('form',{class:'form'}, el('label',{class:'f'},'Email',em), el('label',{class:'f'},'Password',pw), err, go);
+  f.onsubmit=async e=>{ e.preventDefault(); err.textContent=''; go.disabled=true; go.textContent='Checking…';
+    const email=em.value.trim().toLowerCase(), r=await call('login',{email,pw:await pwHash(email,pw.value)});
+    if(r.ok && r.needVerify){ err.textContent='Finish making this account on golumen.github.io first (check your email for the code).'; }
+    else if(!r.ok){ err.textContent=r.error; }
+    else { acct={token:r.token,user:r.user}; const m=await call('adminMe'); if(m.ok){ acct.user=m.user; acct.owner=m.owner; local.set('admin',acct); signInMsg=''; location.hash='#/today'; render(); return; }
+      acct={token:r.token}; await call('logout'); acct=null; err.textContent=m.notAdmin?'That account isn’t a school admin. Ask your school’s Lumen admin to add you.':m.error; }
+    go.disabled=false; go.textContent='Sign in'; };
+  const lumen=local.get('account',null), quick = lumen&&lumen.token&&lumen.user ? el('button',{type:'button',class:'btn ghost',style:'width:100%',textContent:'Continue as '+(lumen.user.name||lumen.user.email),onclick:async()=>{ acct={token:lumen.token,user:lumen.user}; const m=await call('adminMe'); if(m.ok){ acct.user=m.user; acct.owner=m.owner; local.set('admin',acct); render(); } else { acct=null; err.textContent=m.notAdmin?'That account isn’t a school admin.':m.error; } }}) : null;
+  return el('div',{class:'signin'}, el('div',{class:'card'},
+    el('div',{style:'display:flex;align-items:center;gap:10px'}, el('img',{src:'../icon-192.png',alt:'',width:40,height:40,style:'border-radius:10px'}), el('span',{class:'pill p-acc',textContent:'School admin'})),
+    el('h1',{textContent:'Sign in to Lumen Admin'}), el('p',{class:'fine',style:'margin:0 0 16px',textContent:'For principals and office staff. Use your Lumen email and password.'}),
+    quick?el('div',{style:'display:grid;gap:10px;margin-bottom:14px'},quick,el('div',{class:'fine',style:'text-align:center',textContent:'or'})):null, f,
+    el('p',{class:'fine',style:'margin:16px 0 0'},'Not an admin? ', el('a',{href:'../',textContent:'Go to Lumen'}))));
+}
+
+/* ---------- Today ---------- */
+async function todayView(main){
+  const date=dayDate;
+  const head=el('div',{class:'head'}, el('div',{}, el('h1',{textContent:date===ymd(new Date())?'Today':dayLabel(date)}), el('p',{textContent:date===ymd(new Date())?dayLabel(date):'Attendance for this day'})),
+    el('div',{class:'bar noprint'},
+      el('button',{class:'btn ghost small',type:'button','aria-label':'Day before',textContent:'◀',onclick:()=>{ dayDate=ymd(addDays(parse(date),-1)); render(); }}),
+      el('input',{type:'date',value:date,'aria-label':'Date',onchange:e=>{ if(e.target.value){ dayDate=e.target.value; render(); } }}),
+      el('button',{class:'btn ghost small',type:'button','aria-label':'Next day',textContent:'▶',onclick:()=>{ dayDate=ymd(addDays(parse(date),1)); render(); }}),
+      date!==ymd(new Date())?el('button',{class:'btn ghost small',type:'button',textContent:'Today',onclick:()=>{ dayDate=ymd(new Date()); render(); }}):null,
+      el('button',{class:'btn small',type:'button',textContent:'⬇ Export attendance',onclick:()=>exportBox(box)})));
+  const box=el('div',{}); main.append(head, box);
+  const draw=recs=>{
+    const withRoster=school.classes.filter(c=>c.students.length), taken=new Set(recs.map(x=>x.classId)), notTaken=withRoster.filter(c=>!taken.has(c.id));
+    const byStatus=st=>{ const m=new Map(); recs.filter(x=>x.status===st).forEach(x=>{ if(!m.has(x.email)) m.set(x.email,[]); m.get(x.email).push(x); }); return [...m.entries()].sort((a,b)=>nameOf(a[0]).localeCompare(nameOf(b[0]))); };
+    const absent=byStatus('absent'), late=byStatus('late'), excused=byStatus('excused');
+    const tile=(n,label,cls)=>el('div',{class:'tile '+cls}, el('b',{textContent:n}), el('span',{textContent:label}));
+    const group=(title,items,st,emptyText)=>el('section',{}, el('h3',{class:'ghead'},title,el('span',{class:'pill stpill st-'+st,textContent:items.length})),
+      items.length?el('div',{class:'list'}, items.map(([email,rs])=>el('a',{class:'row',href:'#/students/'+encodeURIComponent(email)}, avatar(nameOf(email),email,34),
+        el('span',{class:'tx'}, el('b',{textContent:nameOf(email)}), el('small',{textContent:rs.map(x=>{ const c=classBy(x.classId); return (c?classLabel(c):'Class')+(x.note?' — '+x.note:''); }).join(' · ')})),
+        el('span',{class:'pill stpill st-'+st,textContent:rs.length===1?'1 class':rs.length+' classes'})))):el('div',{class:'card fine',textContent:emptyText}));
+    box.replaceChildren(
+      el('div',{class:'tiles'}, tile(absent.length,'students absent','st-absent'), tile(late.length,'students late','st-late'), tile(excused.length,'students excused','st-excused'), tile(taken.size+' / '+withRoster.length,'classes took attendance','st-present')),
+      el('div',{class:'cols'},
+        el('div',{class:'stack'}, group('Absent',absent,'absent','Nobody marked absent.'), group('Late',late,'late','Nobody marked late.'), excused.length?group('Excused',excused,'excused',''):null),
+        el('section',{}, el('h3',{class:'ghead'},'Attendance not taken',el('span',{class:'pill '+(notTaken.length?'p-soon':'p-ok'),textContent:notTaken.length})),
+          notTaken.length?el('div',{class:'list'}, notTaken.map(c=>el('div',{class:'row'}, el('span',{class:'dot',style:'--cc:'+c.color}), el('span',{class:'tx'}, el('b',{textContent:classLabel(c)}), el('small',{textContent:nameOf(c.teacher)+' · '+c.students.length+' students'}))))):el('div',{class:'card fine',textContent:withRoster.length?'Every class took attendance. 🎉':'No classes have students yet.'}))));
+  };
+  if(dayCache[date]) draw(dayCache[date]); else box.append(el('div',{class:'empty card'},el('strong',{textContent:'Loading attendance…'})));
+  const r=await call('adminDay',{date}); if(!r.ok) return toast(r.error); dayCache[date]=r.records; if(route().name==='today' && dayDate===date) draw(r.records);
+}
+function exportBox(box){
+  if($('exp')) return $('exp').querySelector('input').focus();
+  const to=ymd(new Date()), from=ymd(addDays(new Date(),-30)), f1=el('input',{type:'date',value:from}), f2=el('input',{type:'date',value:to}), go=el('button',{class:'btn',textContent:'Download spreadsheet'});
+  const f=el('form',{class:'card form noprint',id:'exp',style:'margin-bottom:18px'}, el('h2',{textContent:'Export attendance'}), el('p',{class:'fine',style:'margin:0',textContent:'Downloads a .csv file that opens in Excel, Google Sheets or Numbers.'}),
+    el('div',{class:'two'}, el('label',{class:'f'},'From',f1), el('label',{class:'f'},'To',f2)), el('div',{class:'bar'}, go, el('button',{class:'btn ghost',type:'button',textContent:'Cancel',onclick:()=>f.remove()})));
+  f.onsubmit=async e=>{ e.preventDefault(); go.disabled=true; go.textContent='Getting it…'; const r=await call('adminExport',{from:f1.value,to:f2.value}); go.disabled=false; go.textContent='Download spreadsheet';
+    if(!r.ok) return toast(r.error); if(!r.records.length) return toast('No attendance in those days.');
+    const rows=[['Date','Class','Period','Teacher','Student','Student email','Status','Note']].concat(r.records.sort((a,b)=>a.date.localeCompare(b.date)||nameOf(a.email).localeCompare(nameOf(b.email))).map(x=>{ const c=classBy(x.classId)||{name:'(deleted class)',period:'',teacher:''}; return [x.date,c.name,c.period,nameOf(c.teacher),nameOf(x.email),x.email,stName(x.status),x.note]; }));
+    download('attendance '+f1.value+' to '+f2.value+'.csv', rows.map(r=>r.map(csvCell).join(',')).join('\r\n')); toast('Downloaded '+r.records.length+' rows.'); f.remove(); };
+  box.prepend(f); f1.focus();
+}
+
+/* ---------- Students ---------- */
+let studentQuery='';
+function studentsView(main, r){
+  if(r.a) return studentDetail(main, r.a);
+  const list=el('div',{class:'list'}), search=el('input',{type:'search',placeholder:'Search students by name or email',value:studentQuery,'aria-label':'Search students'});
+  const all=allStudents();
+  const paint=()=>{ const q=studentQuery.trim().toLowerCase(), hits=all.filter(s=>!q||(s.name+' '+s.email).toLowerCase().includes(q));
+    list.replaceChildren(...(hits.length?hits.slice(0,300).map(s=>{ const cs=classesOf(s.email);
+      return el('a',{class:'row',href:'#/students/'+encodeURIComponent(s.email)}, avatar(s.name||s.email,s.email,34), el('span',{class:'tx'}, el('b',{textContent:s.name||s.email}), el('small',{textContent:(s.name?s.email+' · ':'')+(cs.length?cs.length+' class'+(cs.length===1?'':'es'):'No classes')})),
+        s.disabled?el('span',{class:'pill p-late',textContent:'Turned off'}):!s.verified?el('span',{class:'pill p-soon',textContent:s.invitedOnly?'No account yet':'Hasn’t finished sign-up'}):null); })
+      :[el('div',{class:'empty card'},el('strong',{textContent:all.length?'No match':'No students yet'}),all.length?'Try a different name.':'Make student accounts on the Accounts tab.')])); };
+  search.oninput=()=>{ studentQuery=search.value; paint(); };
+  main.append(el('div',{class:'head'}, el('div',{}, el('h1',{textContent:'Students'}), el('p',{textContent:all.length+' students in your school'})), el('a',{class:'btn',href:'#/accounts',textContent:'+ New student'})), el('div',{style:'margin-bottom:12px'},search), list);
+  paint(); if(studentQuery) search.focus();
+}
+async function studentDetail(main, email){
+  main.append(el('p',{style:'margin:0 0 12px'}, el('a',{href:'#/students',textContent:'← All students'})));
+  const box=el('div',{}); main.append(box);
+  const draw=d=>{ const u=d.user, allAtt=d.classes.flatMap(c=>c.attendance), t=totals(allAtt);
+    const missed=d.classes.flatMap(c=>c.attendance.filter(a=>a.status!=='present').map(a=>Object.assign({cls:c},a))).sort((a,b)=>b.date.localeCompare(a.date));
+    box.replaceChildren(
+      el('div',{class:'head'}, el('div',{style:'display:flex;gap:14px;align-items:center'}, avatar(u.name||u.email,u.email,56), el('div',{}, el('h1',{textContent:u.name||u.email}), el('p',{textContent:u.email+(u.disabled?' · Turned off':'')+(!u.verified?' · No account yet':'')}))),
+        el('div',{class:'bar noprint'}, el('a',{class:'btn ghost small',href:'#/accounts/'+encodeURIComponent(u.email),textContent:u.verified?'Edit account':'Make their account'}), el('button',{class:'btn ghost small',type:'button',textContent:'🖨 Print',onclick:()=>print()}))),
+      el('div',{class:'tiles'},
+        el('div',{class:'tile st-present'}, el('b',{textContent:t.pct==null?'–':t.pct+'%'}), el('span',{textContent:'attendance, all classes'})),
+        el('div',{class:'tile st-absent'}, el('b',{textContent:t.absent}), el('span',{textContent:'absences'})),
+        el('div',{class:'tile st-late'}, el('b',{textContent:t.late}), el('span',{textContent:'times late'})),
+        el('div',{class:'tile st-excused'}, el('b',{textContent:d.classes.reduce((n,c)=>n+c.grade.missing,0)}), el('span',{textContent:'missing assignments'}))),
+      el('div',{class:'cols'},
+        el('section',{}, el('h3',{class:'ghead',textContent:'Classes'}),
+          d.classes.length?el('div',{class:'card tscroll',style:'padding:4px 8px'}, el('table',{}, el('thead',{},el('tr',{}, el('th',{textContent:'Class'}), el('th',{class:'n',textContent:'Grade'}), el('th',{class:'n',textContent:'Missing'}), el('th',{class:'n',textContent:'Absent'}), el('th',{class:'n',textContent:'Late'}), el('th',{class:'n',textContent:'Attendance'}))),
+            el('tbody',{}, d.classes.map(c=>{ const a=totals(c.attendance); return el('tr',{},
+              el('td',{}, el('div',{style:'display:flex;gap:8px;align-items:center'}, el('span',{class:'dot',style:'--cc:'+c.color}), el('div',{}, el('b',{textContent:c.name}), el('div',{class:'fine',textContent:[c.period,c.teacher].filter(Boolean).join(' · ')})))),
+              el('td',{class:'n'}, c.grade.pct==null?'–':el('b',{textContent:c.grade.pct+'% '+letter(c.grade.pct)})), el('td',{class:'n'}, c.grade.missing?el('span',{class:'pill p-late',textContent:c.grade.missing}):'0'),
+              el('td',{class:'n',textContent:a.absent}), el('td',{class:'n',textContent:a.late}), el('td',{class:'n'},pctPill(a.pct))); })))) : el('div',{class:'empty card'},el('strong',{textContent:'Not in any classes'}),'Add them to a class on the Teachers & classes tab.')),
+        el('section',{}, el('h3',{class:'ghead'},'Absences, lates & excused',el('span',{class:'pill p-dim',textContent:missed.length})),
+          missed.length?el('div',{class:'list'}, missed.slice(0,60).map(m=>el('div',{class:'row'}, el('span',{class:'tx'}, el('b',{textContent:shortDay(m.date)}), el('small',{textContent:m.cls.name+(m.note?' — '+m.note:'')})), el('span',{class:'pill stpill st-'+m.status,textContent:stName(m.status)})))):el('div',{class:'card fine',textContent:allAtt.length?'Never missed a class. ⭐':'No attendance taken yet.'}))));
+  };
+  if(studentCache[email]) draw(studentCache[email]); else box.append(el('div',{class:'empty card'},el('strong',{textContent:'Loading…'})));
+  const r=await call('adminStudent',{email}); if(!r.ok) return toast(r.error); studentCache[email]=r; if(route().a===email) draw(r);
+}
+
+/* ---------- Teachers & classes ---------- */
+let openClass=null;
+function classesView(main){
+  const teachers=school.users.filter(u=>u.role==='teacher'&&u.verified).sort((a,b)=>a.name.localeCompare(b.name));
+  main.append(el('div',{class:'head'}, el('div',{}, el('h1',{textContent:'Teachers & classes'}), el('p',{textContent:teachers.length+' teachers · '+school.classes.length+' classes · '+allStudents().length+' students'})), el('a',{class:'btn',href:'#/accounts',textContent:'+ New teacher'})));
+  if(!teachers.length){ main.append(el('div',{class:'empty card'},el('strong',{textContent:'No teachers yet'}),'Make teacher accounts on the Accounts tab. Teachers make their own classes in Lumen.')); return; }
+  const stack=el('div',{class:'stack'}); main.append(stack);
+  teachers.forEach(t=>{ const cs=school.classes.filter(c=>c.teacher===t.email).sort((a,b)=>(a.period||'').localeCompare(b.period||'')||a.name.localeCompare(b.name));
+    stack.append(el('section',{class:'card',style:'padding:14px'},
+      el('div',{style:'display:flex;gap:12px;align-items:center;margin-bottom:'+(cs.length?'10px':'0')}, avatar(t.name,t.email,40), el('div',{style:'flex:1;min-width:0'}, el('h2',{textContent:t.name}), el('div',{class:'fine',textContent:t.email+(t.disabled?' · Turned off':'')})), t.admin?el('span',{class:'pill p-acc',textContent:'Admin'}):null, el('span',{class:'pill p-dim',textContent:cs.length+' class'+(cs.length===1?'':'es')})),
+      cs.length?el('div',{class:'list'}, cs.map(c=>classRow(c))):el('div',{class:'fine',style:'margin-top:8px',textContent:'No classes yet.'}))); });
+  const orphan=school.classes.filter(c=>!teachers.some(t=>t.email===c.teacher));
+  if(orphan.length) stack.append(el('section',{class:'card',style:'padding:14px'}, el('h2',{style:'margin-bottom:10px',textContent:'Other classes'}), el('div',{class:'list'},orphan.map(classRow))));
+}
+function classRow(c){
+  const open=openClass===c.id;
+  const row=el('div',{class:'row',style:'background:var(--field)'}, el('span',{class:'dot',style:'--cc:'+c.color}), el('span',{class:'tx'}, el('b',{textContent:classLabel(c)}), el('small',{textContent:c.students.length+' students · attendance taken '+c.daysTaken+' day'+(c.daysTaken===1?'':'s')})),
+    el('button',{class:'btn ghost small',type:'button','aria-expanded':String(open),textContent:open?'Close':'Students',onclick:()=>{ openClass=open?null:c.id; render(); }}));
+  if(open){ const add=el('input',{type:'email',placeholder:'student@school.org','aria-label':'Student email to add'});
+    const f=el('form',{class:'pwrow',style:'margin-top:10px'}, add, el('button',{class:'btn small',textContent:'Add to class'}));
+    f.onsubmit=async e=>{ e.preventDefault(); const email=add.value.trim().toLowerCase(); if(!email) return add.focus(); const r=await call('adminRoster',{classId:c.id,email,add:true}); if(!r.ok) return toast(r.error); toast('Added to '+c.name+'.'); studentCache={}; await loadSchool(); };
+    row.append(el('div',{class:'editor'}, c.students.length?el('div',{class:'list'}, c.students.slice().sort((a,b)=>nameOf(a).localeCompare(nameOf(b))).map(e=>el('div',{class:'row',style:'padding:7px 10px'}, avatar(nameOf(e),e,26), el('a',{class:'tx',href:'#/students/'+encodeURIComponent(e),style:'color:inherit;text-decoration:none'}, el('b',{textContent:nameOf(e)})),
+      el('button',{class:'btn ghost small',type:'button',textContent:'Remove',onclick:async()=>{ if(!confirm('Take '+nameOf(e)+' out of '+c.name+'? Their attendance in this class is deleted.')) return; const r=await call('adminRoster',{classId:c.id,email:e,add:false}); if(!r.ok) return toast(r.error); toast('Removed.'); studentCache={}; await loadSchool(); }})))):el('p',{class:'fine',style:'margin:0',textContent:'No students yet.'}), f)); }
+  return row;
+}
+
+/* ---------- Accounts ---------- */
+let acctFilter='all', acctQuery='', editing=null, made=null, prefill='';
+function accountsView(main, r){
+  if(r.a){ const u=userBy(r.a); if(u&&u.verified) editing=r.a; else { prefill=r.a; editing=null; } history.replaceState(null,'','#/accounts'); }
+  main.append(el('div',{class:'head'}, el('div',{}, el('h1',{textContent:'Accounts'}), el('p',{textContent:'Make accounts, change passwords, and turn accounts on or off.'}))));
+  const cols=el('div',{class:'cols'}); main.append(cols);
+  const left=el('div',{class:'stack'}), right=el('div',{class:'stack'}); cols.append(left,right);
+  right.append(createForm());
+  // list
+  const filters=[['all','All'],['student','Students'],['teacher','Teachers'],['admin','Admins'],['off','Turned off']];
+  const search=el('input',{type:'search',placeholder:'Search accounts',value:acctQuery,'aria-label':'Search accounts'}), list=el('div',{class:'list'});
+  const users=school.users.slice().sort((a,b)=>(a.name||a.email).localeCompare(b.name||b.email));
+  const paint=()=>{ const q=acctQuery.trim().toLowerCase();
+    const hits=users.filter(u=>(acctFilter==='all'||(acctFilter==='admin'?u.admin:acctFilter==='off'?u.disabled:u.role===acctFilter)) && (!q||(u.name+' '+u.email).toLowerCase().includes(q)));
+    list.replaceChildren(...(hits.length?hits.slice(0,300).map(userRow):[el('div',{class:'empty card'},el('strong',{textContent:'No accounts here'}))])); };
+  search.oninput=()=>{ acctQuery=search.value; paint(); };
+  left.append(el('div',{class:'bar'}, el('div',{class:'seg',role:'group','aria-label':'Show'}, filters.map(([k,l])=>el('button',{type:'button','aria-pressed':String(acctFilter===k),textContent:l,onclick:()=>{ acctFilter=k; render(); }})))), search, list);
+  paint();
+  if(editing){ const ed=document.querySelector('[data-edit="'+CSS.escape(editing)+'"]'); if(ed) setTimeout(()=>ed.scrollIntoView({block:'center'}),0); }
+}
+function userRow(u){
+  const open=editing===u.email;
+  const row=el('div',{class:'row','data-edit':u.email}, avatar(u.name||u.email,u.email,34), el('span',{class:'tx'}, el('b',{textContent:u.name||u.email}), el('small',{textContent:u.email})),
+    el('span',{class:'chips'}, el('span',{class:'pill '+(u.role==='teacher'?'p-acc':'p-dim'),textContent:u.role==='teacher'?'Teacher':'Student'}), u.admin?el('span',{class:'pill p-soon',textContent:u.owner?'Main admin':'Admin'}):null, u.disabled?el('span',{class:'pill p-late',textContent:'Turned off'}):null, !u.verified?el('span',{class:'pill p-dim',textContent:'Unfinished sign-up'}):null),
+    el('button',{class:'btn ghost small',type:'button','aria-expanded':String(open),textContent:open?'Close':u.verified?'Edit':'Set up',onclick:()=>{ editing=open?null:u.email; render(); }}));
+  if(open) row.append(u.verified?editForm(u):el('div',{class:'editor fine'},'This person started making an account but never typed their email code. Use “Make an account” on the right with the same email to finish it for them.'));
+  return row;
+}
+function editForm(u){
+  const nm=el('input',{type:'text',value:u.name,maxLength:40,'aria-label':'Name'}), role=el('select',{'aria-label':'Role'}, el('option',{value:'student',textContent:'Student'}), el('option',{value:'teacher',textContent:'Teacher'})); role.value=u.role;
+  const pw=el('input',{type:'text',placeholder:'Leave blank to keep their password',autocomplete:'off','aria-label':'New password'}), err=el('p',{class:'err'}), save=el('button',{class:'btn',textContent:'Save'});
+  const self=u.email===acct.user.email;
+  const f=el('form',{class:'editor form'},
+    el('div',{class:'two'}, el('label',{class:'f'},'Name',nm), el('label',{class:'f'},'Role',role)),
+    el('label',{class:'f'},'New password', el('div',{class:'pwrow'}, pw, el('button',{class:'btn ghost small',type:'button',textContent:'Make one up',onclick:()=>{ pw.value=makePassword(); }}))),
+    err, el('div',{class:'bar'}, save,
+      el('button',{class:'btn ghost',type:'button',textContent:u.admin?'Remove admin':'Make admin',disabled:u.owner||self,title:u.owner?'The main admin always stays an admin':self?'Ask another admin':null,onclick:async()=>{ if(!u.admin&&!confirm('Make '+u.name+' a school admin? They’ll see every student’s attendance, grades and accounts.')) return; const r=await call('adminSetAdmin',{email:u.email,on:!u.admin}); if(!r.ok) return toast(r.error); toast(u.admin?'No longer an admin.':u.name+' is now an admin.'); await loadSchool(); }}),
+      el('button',{class:'btn '+(u.disabled?'ghost':'danger'),type:'button',textContent:u.disabled?'Turn account back on':'Turn account off',disabled:!u.disabled&&(u.owner||self),onclick:async()=>{ if(!u.disabled&&!confirm('Turn off '+u.name+'’s account? They get signed out and can’t sign in until you turn it back on. Nothing is deleted.')) return; const r=await call('adminUpdateUser',{email:u.email,disabled:!u.disabled}); if(!r.ok) return toast(r.error); toast(u.disabled?'Account turned back on.':'Account turned off.'); await loadSchool(); }})),
+    el('p',{class:'fine',style:'margin:0',textContent:'Changing a password signs them out everywhere. Tell them the new one in person.'}));
+  f.onsubmit=async e=>{ e.preventDefault(); err.textContent='';
+    if(pw.value && pw.value.length<8) return err.textContent='Passwords need at least 8 characters.';
+    save.disabled=true; save.textContent='Saving…';
+    const body={email:u.email}; if(nm.value.trim()!==u.name) body.name=nm.value.trim(); if(role.value!==u.role) body.role=role.value; if(pw.value) body.pw=await pwHash(u.email,pw.value);
+    const r=await call('adminUpdateUser',body); save.disabled=false; save.textContent='Save';
+    if(!r.ok) return err.textContent=r.error;
+    if(pw.value) made={name:nm.value.trim(),email:u.email,pw:pw.value,changed:true};
+    toast('Saved.'); editing=null; await loadSchool(); };
+  return f;
+}
+function createForm(){
+  const wrap=el('div',{class:'stack'});
+  if(made) wrap.append(el('section',{class:'card made',style:'display:grid;gap:8px'}, el('h2',{textContent:made.changed?'New password for '+made.name:'Account made for '+made.name}), el('div',{},'Email: ',el('code',{textContent:made.email})), el('div',{},'Password: ',el('code',{textContent:made.pw})),
+    el('p',{class:'fine',style:'margin:0',textContent:'Give these to them in person, then close this box. They sign in at golumen.github.io. This box disappears when you close it.'}),
+    el('div',{class:'bar'}, el('button',{class:'btn small',type:'button',textContent:'Copy',onclick:()=>{ navigator.clipboard&&navigator.clipboard.writeText('Lumen: golumen.github.io\nEmail: '+made.email+'\nPassword: '+made.pw).then(()=>toast('Copied.'),()=>toast('Couldn’t copy. Write it down instead.')); }}), el('button',{class:'btn ghost small',type:'button',textContent:'Close',onclick:()=>{ made=null; render(); }}))));
+  let role='student';
+  const nm=el('input',{type:'text',maxLength:40,placeholder:'Ava Brooks','aria-label':'Full name'}), em=el('input',{type:'email',placeholder:'ava@school.org','aria-label':'Email',value:prefill}), pw=el('input',{type:'text',value:makePassword(),autocomplete:'off','aria-label':'Password'}), err=el('p',{class:'err'}), go=el('button',{class:'btn lamp',textContent:'Make account'});
+  const classesBox=el('div',{});
+  const paintRole=()=>{ seg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.r===role))); nm.placeholder=role==='teacher'?'Ms. Lee':'Ava Brooks';
+    classesBox.replaceChildren(...(role==='student'&&school.classes.length?[el('div',{class:'f'}, el('span',{class:'fine',style:'font-weight:600',textContent:'Put them in classes (optional)'}),
+      el('div',{class:'checks'}, school.classes.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>el('label',{}, el('input',{type:'checkbox',value:c.id}), el('span',{class:'dot',style:'--cc:'+c.color}), el('span',{textContent:classLabel(c)+' ('+nameOf(c.teacher)+')'})))))]:[])); };
+  const seg=el('div',{class:'seg',role:'group','aria-label':'Account type'}, [['student','Student'],['teacher','Teacher']].map(([k,l])=>{ const b=el('button',{type:'button',textContent:l,onclick:()=>{ role=k; paintRole(); }}); b.dataset.r=k; return b; }));
+  const f=el('form',{class:'card form'}, el('h2',{textContent:'Make an account'}), seg,
+    el('label',{class:'f'},'Full name',nm), el('label',{class:'f'},'Email',em),
+    el('label',{class:'f'},'Password', el('div',{class:'pwrow'}, pw, el('button',{class:'btn ghost small',type:'button',textContent:'New one',onclick:()=>{ pw.value=makePassword(); }}))),
+    classesBox, err, go, el('p',{class:'fine',style:'margin:0',textContent:'The account works right away. No email code needed.'}));
+  paintRole(); if(prefill){ setTimeout(()=>nm.focus(),0); prefill=''; }
+  f.onsubmit=async e=>{ e.preventDefault(); err.textContent=''; const email=em.value.trim().toLowerCase();
+    if(!nm.value.trim()) return nm.focus(); if(!email) return em.focus(); if(pw.value.length<8) return err.textContent='Passwords need at least 8 characters.';
+    go.disabled=true; go.textContent='Making it…';
+    const classIds=[...classesBox.querySelectorAll('input:checked')].map(x=>x.value);
+    const r=await call('adminCreateUser',{email,name:nm.value.trim(),role,pw:await pwHash(email,pw.value),classIds});
+    go.disabled=false; go.textContent='Make account';
+    if(!r.ok) return err.textContent=r.error;
+    made={name:nm.value.trim(),email,pw:pw.value}; studentCache={}; await loadSchool(); scrollTo(0,0); };
+  wrap.append(f); return wrap;
+}
+
+/* ---------- start ---------- */
+if(LOCAL && qs.get('token')) acct={token:qs.get('token'),user:{name:'Admin',email:''}};   // test hook, only on this computer
+(function theme(){ const t=local.get('theme','system'); if(t!=='system') document.documentElement.dataset.theme=t; })();
+render();
+if(acct) call('adminMe').then(m=>{ if(m.ok){ acct.user=m.user; acct.owner=m.owner; if(!(LOCAL&&qs.get('token'))) local.set('admin',acct); render(); } else if(m.signedOut||m.notAdmin) signOutLocal(m.notAdmin?'That account isn’t a school admin.':'Please sign in again.'); });
+</script>
+</body>
+</html>
