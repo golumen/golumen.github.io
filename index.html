@@ -340,6 +340,49 @@ table.rub{width:100%;border-collapse:collapse;font-size:14px}
 .seg{display:inline-flex;justify-self:start;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;overflow:hidden}
 .seg button{border:0;background:transparent;padding:7px 14px;font-weight:600}
 .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+/* attendance + seating chart */
+.st-present{--st:var(--ok);--stb:var(--ok-bg)} .st-late{--st:var(--soon);--stb:var(--soon-bg)} .st-absent{--st:var(--late);--stb:var(--late-bg)} .st-excused{--st:var(--accent);--stb:var(--accent-soft)}
+.stpill{background:var(--stb,var(--field));color:var(--st,var(--muted))}
+.attbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.attbar .grp{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.attbar input[type=date]{width:auto}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;flex:none;background:var(--paper)}
+.seg button{border:0;background:transparent;padding:7px 11px;font-weight:700;font-size:13px;color:var(--muted);min-width:38px}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--st,var(--accent));color:#fff}
+.seg .sh{display:none}
+@media (max-width:700px){.seg .lg{display:none}.seg .sh{display:inline}}
+.attrow{flex-wrap:wrap}
+.attrow .note{flex-basis:100%;display:flex;gap:8px;align-items:center;padding-left:46px}
+.attrow .note input{padding:6px 10px;font-size:13.5px}
+.savebar{position:sticky;bottom:12px;z-index:5;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--rail);color:var(--rail-ink);border-radius:var(--r);padding:10px 12px 10px 16px;margin-top:16px;box-shadow:0 8px 24px rgba(13,12,34,.25)}
+.savebar b{color:#fff}
+.atttable{width:100%;border-collapse:collapse;font-size:14px}
+.atttable th,.atttable td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.atttable th{font-size:12px;color:var(--muted);font-weight:700}
+.atttable td.n,.atttable th.n{text-align:right;font-variant-numeric:tabular-nums}
+.tscroll{overflow-x:auto}
+.room{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:14px;overflow-x:auto}
+.front{text-align:center;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);background:var(--field);border:1px dashed var(--line);border-radius:8px;padding:6px;margin:0 auto 14px;max-width:360px}
+.desks{display:grid;gap:8px;grid-template-columns:repeat(var(--cols),minmax(58px,1fr));min-width:min-content}
+.desk{min-height:64px;border:1.5px solid var(--line);border-radius:10px;background:var(--field);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 3px;font-size:11.5px;font-weight:600;min-width:0;color:var(--ink);line-height:1.2}
+.desk>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desk.open{border-style:dashed;color:var(--muted);font-weight:500}
+.desk.off{background:transparent;border-color:transparent;color:transparent}
+.desk.off.show{border:1.5px dotted var(--line);color:var(--muted)}
+.desk.sel{outline:3px solid var(--lamp);outline-offset:1px}
+.desk.drop{outline:3px dashed var(--accent);outline-offset:1px}
+.desk.me{border-color:var(--lamp);background:var(--soon-bg);box-shadow:0 0 0 2px var(--lamp)}
+.desk[class*=st-]{border-color:var(--st);background:var(--stb)}
+.desk .mk{font-size:10px;font-weight:800;color:var(--st);text-transform:uppercase;letter-spacing:.04em}
+.pool{display:flex;flex-wrap:wrap;gap:6px;min-height:44px;padding:8px;border:1.5px dashed var(--line);border-radius:12px}
+.pool.drop{border-color:var(--accent);background:var(--accent-soft)}
+.chip{display:inline-flex;gap:6px;align-items:center;border:1px solid var(--line);border-radius:999px;padding:3px 11px 3px 3px;background:var(--paper);font-size:13px;font-weight:600;color:var(--ink)}
+.chip[aria-pressed=true]{outline:3px solid var(--lamp);outline-offset:1px}
+.stepper{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
+.stepper b{min-width:22px;text-align:center;color:var(--ink)}
+.stepper button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:var(--paper);font-weight:800}
+@media print{.rail,.tabs,.noprint,.savebar{display:none!important}.shell{display:block}.main{padding:0}.room{border:0;overflow:visible}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -596,11 +639,11 @@ function newsCard(n, showCourse){
 
 /* ---------------- course ---------------- */
 function courseView(page, c, tab){
-  const tabs=[['home','Home'],['modules','Modules'],['assignments','Assignments'],['discussions','Discussions'],['grades','Grades']].concat(isTeacher()?[['people','People ('+c.roster.length+')'],['settings','Settings']]:[]);
+  const tabs=[['home','Home'],['modules','Modules'],['assignments','Assignments'],['discussions','Discussions'],['grades','Grades'],['attendance','Attendance']].concat(isTeacher()?[['seating','Seating'],['people','People ('+c.roster.length+')'],['settings','Settings']]:[]);
   if(!tabs.some(t=>t[0]===tab)) tab='home';
   page.append(el('div',{class:'cband',style:'--cc:'+c.color}, el('h1',{textContent:c.name}), el('p',{textContent:[isTeacher()?'You teach this course':c.teacher, c.period].filter(Boolean).join(' · ')})),
     el('nav',{class:'tabs','aria-label':'Course'}, tabs.map(([k,l])=>el('a',{href:'#/c/'+c.id+'/'+k,'aria-current':k===tab?'page':null,textContent:l}))));
-  ({home:courseHome, modules:courseModules, discussions:courseDiscussions, assignments:courseAssignments, grades:isTeacher()?gradebook:courseGradesStudent, people:coursePeople, settings:courseSettings})[tab](page,c);
+  ({home:courseHome, modules:courseModules, discussions:courseDiscussions, assignments:courseAssignments, grades:isTeacher()?gradebook:courseGradesStudent, people:coursePeople, settings:courseSettings, attendance:isTeacher()?courseAttendance:attendanceStudent, seating:courseSeating})[tab](page,c);
 }
 function courseHome(page,c){
   const left=el('div',{class:'stack'}), right=el('div',{class:'stack'}); page.append(el('div',{class:'cols'},left,right));
@@ -682,6 +725,185 @@ function courseSettings(page,c){
   f.onsubmit=e=>{ e.preventDefault(); act('classUpdate',{classId:c.id,name:nm.value,period:pd.value,color:col},'Saved.'); };
   page.append(f, el('div',{class:'card',style:'max-width:560px;margin-top:16px;display:grid;gap:8px'}, el('b',{textContent:'Delete this course'}), el('span',{class:'fine',textContent:'Deletes every assignment, quiz, grade and announcement in it. Students lose access. This can’t be undone.'}),
     el('div',{},confirmBtn('delc','Delete course','Delete '+c.name+' forever?',async()=>{ const r=await act('classDelete',{classId:c.id}); if(r){ location.hash='#/'; toast('Course deleted.'); } }))));
+}
+
+/* ---------------- attendance ---------------- */
+const ST = [['present','Present','P'],['late','Late','L'],['absent','Absent','A'],['excused','Excused','E']];
+const stName = s => (ST.find(x=>x[0]===s)||[0,'Not marked'])[1];
+function shortName(n){ n=String(n||'?'); if(n.includes('@')) return n.split('@')[0]; if(/^(mr|mrs|ms|miss|mx|dr|coach)\.?\s/i.test(n)) return n; const p=n.trim().split(/\s+/); return p[0]+(p[1]?' '+p[1][0]+'.':''); }
+const rosterName = (c,email) => { const s=c.roster.find(x=>x.email===email); return s&&s.joined ? s.name : email; };
+const sortedRoster = c => c.roster.slice().sort((a,b)=>rosterName(c,a.email).localeCompare(rosterName(c,b.email)));
+const dayLabel = d => parse(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric',year:parse(d).getFullYear()===new Date().getFullYear()?undefined:'numeric'});
+function attTotals(recs){ const t={present:0,late:0,absent:0,excused:0}; recs.forEach(r=>{ if(r.status in t) t[r.status]++; }); const all=t.present+t.late+t.absent+t.excused;
+  t.days=all; t.pct=all?Math.round(100*(t.present+t.late)/(all-t.excused||1)):null; if(all&&all===t.excused) t.pct=100; return t; }
+function loadingCard(text){ return el('div',{class:'empty card'},el('strong',{textContent:text})); }
+const attDate = {};
+function shuffle(a){ for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+
+async function courseAttendance(page,c){
+  selfView=location.hash; const here=location.hash;
+  const box=el('div',{},loadingCard('Loading attendance…')); page.append(box);
+  const [ar,sr]=await Promise.all([call('attendanceGet',{classId:c.id}), call('seatingGet',{classId:c.id})]);
+  if(location.hash!==here) return;
+  if(!ar.ok){ box.replaceChildren(el('div',{class:'empty card'},el('strong',{textContent:'Can’t load attendance'}),ar.error)); return; }
+  if(!c.roster.length){ box.replaceChildren(el('div',{class:'empty card'},el('strong',{textContent:'No students yet'}),'Add students on the People tab, then take attendance here.',el('div',{style:'margin-top:12px'},el('a',{class:'btn',href:'#/c/'+c.id+'/people',textContent:'Add students'})))); return; }
+  let records=ar.records, layout=sr.ok?sr.layout:null, mode=layout&&local.get('attMode','list')==='seats'?'seats':'list';
+  let date=attDate[c.id]||ymd(new Date()), marks={}, notes={}, dirty=false, saving=false, showAllDays=false;
+  const load=()=>{ marks={}; notes={}; records.filter(r=>r.date===date).forEach(r=>{ marks[r.email]=r.status; notes[r.email]=r.note||''; }); dirty=false; };
+  const goDate=d=>{ if(!d||d===date) return; if(dirty && !confirm('You haven’t saved attendance for '+dayLabel(date)+'. Switch days anyway?')) { draw(); return; } date=d; attDate[c.id]=d; load(); draw(); };
+  const setMark=(email,st)=>{ marks[email]=marks[email]===st?'':st; dirty=true; draw(); };
+  load();
+  async function save(){ if(saving) return; saving=true; draw();
+    const r=await call('attendanceSave',{classId:c.id,date,marks:Object.fromEntries(c.roster.map(s=>[s.email,marks[s.email]||''])),notes});
+    saving=false; if(location.hash!==here) return;
+    if(!r.ok){ toast(r.error); draw(); return; }
+    records=records.filter(x=>x.date!==date).concat(c.roster.filter(s=>marks[s.email]).map(s=>({date,email:s.email,status:marks[s.email],note:marks[s.email]==='present'?'':(notes[s.email]||'')})));
+    dirty=false; toast('Attendance saved for '+dayLabel(date)+'.'); draw(); }
+  function seg(email){ return el('div',{class:'seg',role:'group','aria-label':'Attendance for '+rosterName(c,email)}, ST.map(([k,l,sh])=>el('button',{type:'button',class:'st-'+k,'aria-pressed':String(marks[email]===k),title:l,onclick:()=>setMark(email,k)}, el('span',{class:'lg',textContent:l}), el('span',{class:'sh','aria-hidden':'true',textContent:sh})))); }
+  function row(s){ const st=marks[s.email]||'';
+    const note=st&&st!=='present' ? el('div',{class:'note'}, el('input',{type:'text',maxLength:140,placeholder:st==='excused'?'Reason (doctor, field trip…)':'Note (optional)',value:notes[s.email]||'','aria-label':'Note for '+rosterName(c,s.email),oninput:e=>{ notes[s.email]=e.target.value; if(!dirty){ dirty=true; paintBar(); } }})) : null;
+    return el('div',{class:'row attrow'}, avatar(rosterName(c,s.email),s.email,34), el('span',{class:'tx'}, el('b',{textContent:rosterName(c,s.email)}), el('small',{textContent:st?stName(st):'Not marked yet'})), seg(s.email), note); }
+  function desks(){ const cycle=['','present','late','absent','excused'];
+    const grid=el('div',{class:'desks',style:'--cols:'+layout.cols});
+    for(let r=0;r<layout.rows;r++) for(let k=0;k<layout.cols;k++){ const key=r+'-'+k, email=layout.seats[key];
+      if(layout.off.includes(key)){ grid.append(el('div',{class:'desk off','aria-hidden':'true'})); continue; }
+      if(!email){ grid.append(el('div',{class:'desk open',textContent:'Empty'})); continue; }
+      const st=marks[email]||'';
+      grid.append(el('button',{type:'button',class:'desk'+(st?' st-'+st:''),title:rosterName(c,email)+': '+stName(st)+' (tap to change)',onclick:()=>{ marks[email]=cycle[(cycle.indexOf(st)+1)%cycle.length]; dirty=true; draw(); }},
+        avatar(rosterName(c,email),email,26), el('span',{class:'mk',textContent:st?stName(st):'tap'}), el('span',{textContent:shortName(rosterName(c,email))}))); }
+    return el('div',{class:'room'}, el('div',{class:'front',textContent:'Front of room'}), grid); }
+  let bar;
+  function paintBar(){ if(!bar) return; const unmarked=c.roster.filter(s=>!marks[s.email]).length;
+    bar.replaceChildren(el('span',{}, el('b',{textContent:dayLabel(date)}), ' · ', dirty?'Not saved yet':(records.some(x=>x.date===date)?'Saved ✓':'Not taken yet'), unmarked&&unmarked<c.roster.length?' · '+unmarked+' not marked':''),
+      el('button',{class:'btn lamp',type:'button',disabled:!dirty||saving,textContent:saving?'Saving…':'Save attendance',onclick:save})); }
+  function draw(){
+    const counts=attTotals(c.roster.map(s=>({status:marks[s.email]})));
+    const dIn=el('input',{type:'date',value:date,'aria-label':'Date',onchange:e=>goDate(e.target.value)});
+    const top=el('section',{class:'card',style:'display:grid;gap:12px'},
+      el('div',{class:'attbar'},
+        el('div',{class:'grp'}, el('button',{class:'btn ghost small',type:'button','aria-label':'Day before',textContent:'◀',onclick:()=>goDate(ymd(addDays(parse(date),-1)))}), dIn, el('button',{class:'btn ghost small',type:'button','aria-label':'Next day',textContent:'▶',onclick:()=>goDate(ymd(addDays(parse(date),1)))}),
+          date!==ymd(new Date())?el('button',{class:'btn ghost small',type:'button',textContent:'Today',onclick:()=>goDate(ymd(new Date()))}):null),
+        el('div',{class:'grp'}, layout?el('div',{class:'seg',role:'group','aria-label':'View'}, [['list','List'],['seats','Seats']].map(([k,l])=>el('button',{type:'button','aria-pressed':String(mode===k),textContent:l,onclick:()=>{ mode=k; local.set('attMode',k); draw(); }}))):el('a',{class:'btn ghost small',href:'#/c/'+c.id+'/seating',textContent:'Make a seating chart'}),
+          el('button',{class:'btn small',type:'button',textContent:'Everyone else present',onclick:()=>{ c.roster.forEach(s=>{ if(!marks[s.email]) marks[s.email]='present'; }); dirty=true; draw(); }}))),
+      el('div',{class:'grp',style:'display:flex;flex-wrap:wrap;gap:6px'}, ST.map(([k,l])=>el('span',{class:'pill stpill st-'+k,textContent:counts[k]+' '+l.toLowerCase()})), el('span',{class:'pill p-dim',textContent:(c.roster.length-counts.days)+' not marked'})));
+    const body=[top];
+    if(mode==='seats'&&layout){ body.push(el('div',{style:'margin-top:14px'},desks()), el('p',{class:'fine',textContent:'Tap a desk to switch: present → late → absent → excused → not marked.'}));
+      const loose=sortedRoster(c).filter(s=>!Object.values(layout.seats).includes(s.email));
+      if(loose.length) body.push(el('h3',{class:'ghead',textContent:'Not in the seating chart'}), el('div',{class:'list'},loose.map(row))); }
+    else body.push(el('div',{class:'list',style:'margin-top:14px'}, sortedRoster(c).map(row)));
+    bar=el('div',{class:'savebar'}); paintBar(); body.push(bar);
+    body.push(...history());
+    const y=window.scrollY; box.replaceChildren(...body); window.scrollTo(0,y);
+  }
+  function history(){
+    const days=[...new Set(records.map(r=>r.date))].sort().reverse();
+    if(!days.length) return [el('p',{class:'fine',style:'margin-top:18px',textContent:'Past days and each student’s totals show up here once you save attendance.'})];
+    const shown=showAllDays?days:days.slice(0,10);
+    const dayList=el('div',{class:'list'}, shown.map(d=>{ const t=attTotals(records.filter(r=>r.date===d));
+      return el('button',{type:'button',class:'row',style:'text-align:left;'+(d===date?'border-color:var(--accent)':''),onclick:()=>{ goDate(d); window.scrollTo(0,0); }}, el('span',{class:'tx'}, el('b',{textContent:dayLabel(d)}), el('small',{textContent:ST.filter(([k])=>t[k]).map(([k,l])=>t[k]+' '+l.toLowerCase()).join(' · ')})), t.absent?el('span',{class:'pill stpill st-absent',textContent:t.absent+' absent'}):el('span',{class:'pill p-ok',textContent:'All here'})); }));
+    const tbl=el('table',{class:'atttable'}, el('thead',{},el('tr',{}, el('th',{textContent:'Student'}), ...ST.map(([,l])=>el('th',{class:'n',textContent:l})), el('th',{class:'n',textContent:'Attended'}))),
+      el('tbody',{}, sortedRoster(c).map(s=>{ const t=attTotals(records.filter(r=>r.email===s.email));
+        return el('tr',{}, el('td',{},el('span',{style:'display:inline-flex;gap:8px;align-items:center'},avatar(rosterName(c,s.email),s.email,24),rosterName(c,s.email))), ...ST.map(([k])=>el('td',{class:'n',textContent:t[k]||'·'})),
+          el('td',{class:'n'}, t.pct==null?'–':el('span',{class:'pill '+(t.pct>=90?'p-ok':t.pct>=80?'p-soon':'p-late'),textContent:t.pct+'%'}))); })));
+    return [el('div',{class:'cols',style:'margin-top:26px'},
+      el('section',{}, el('h2',{class:'sec',textContent:'Student totals'}), el('div',{class:'card tscroll',style:'padding:6px 8px'},tbl), el('p',{class:'fine',textContent:'Attended = present or late. Excused days don’t count against a student.'})),
+      el('section',{}, el('h2',{class:'sec',textContent:'Past days ('+days.length+')'}), dayList, days.length>10&&!showAllDays?el('button',{class:'linkbtn',type:'button',style:'margin-top:8px',textContent:'Show all '+days.length+' days',onclick:()=>{ showAllDays=true; draw(); }}):null))];
+  }
+  draw();
+}
+
+async function attendanceStudent(page,c){
+  selfView=location.hash; const here=location.hash;
+  const box=el('div',{},loadingCard('Loading your attendance…')); page.append(box);
+  const [ar,sr]=await Promise.all([call('attendanceGet',{classId:c.id}), call('seatingGet',{classId:c.id})]);
+  if(location.hash!==here) return;
+  if(!ar.ok){ box.replaceChildren(el('div',{class:'empty card'},el('strong',{textContent:'Can’t load attendance'}),ar.error)); return; }
+  const recs=ar.records.slice().sort((a,b)=>b.date.localeCompare(a.date)), t=attTotals(recs);
+  const out=[el('section',{class:'card',style:'display:flex;flex-wrap:wrap;gap:20px;align-items:center'},
+    el('div',{class:'grade-big',style:'font-size:40px',textContent:t.pct==null?'—':t.pct+'%'}),
+    el('div',{style:'display:grid;gap:6px'}, el('b',{textContent:t.days?'Attended '+(t.present+t.late)+' of '+(t.days-t.excused)+' class days':'No attendance taken yet'}),
+      el('div',{style:'display:flex;flex-wrap:wrap;gap:6px'}, ST.map(([k,l])=>el('span',{class:'pill stpill st-'+k,textContent:t[k]+' '+l.toLowerCase()})))))];
+  const L=sr.ok&&sr.layout;
+  if(L && Object.values(L.seats).includes('me')){
+    const grid=el('div',{class:'desks',style:'--cols:'+L.cols});
+    for(let r=0;r<L.rows;r++) for(let k=0;k<L.cols;k++){ const key=r+'-'+k, id=L.seats[key];
+      if(L.off.includes(key)) grid.append(el('div',{class:'desk off'}));
+      else if(!id) grid.append(el('div',{class:'desk open'}));
+      else grid.append(el('div',{class:'desk'+(id==='me'?' me':'')}, id==='me'?el('span',{class:'mk',style:'color:var(--soon)',textContent:'You'}):null, el('span',{textContent:shortName(sr.names[id])}))); }
+    out.push(el('h2',{class:'sec',style:'margin-top:22px',textContent:'Your seat'}), el('div',{class:'room'}, el('div',{class:'front',textContent:'Front of room'}), grid));
+  }
+  out.push(el('h2',{class:'sec',style:'margin-top:22px',textContent:'Every day'}));
+  out.push(recs.length?el('div',{class:'list'}, recs.map(r=>el('div',{class:'row'}, el('span',{class:'tx'}, el('b',{textContent:dayLabel(r.date)}), r.note?el('small',{textContent:'Note: '+r.note}):null), el('span',{class:'pill stpill st-'+r.status,textContent:stName(r.status)})))):el('div',{class:'empty card'},el('strong',{textContent:'Nothing yet'}),'When your teacher takes attendance, each day shows up here.'));
+  box.replaceChildren(...out);
+}
+
+/* ---------------- seating chart ---------------- */
+async function courseSeating(page,c){
+  if(!isTeacher()) return attendanceStudent(page,c);
+  selfView=location.hash; const here=location.hash;
+  const box=el('div',{},loadingCard('Loading seating chart…')); page.append(box);
+  const r=await call('seatingGet',{classId:c.id});
+  if(location.hash!==here) return;
+  if(!r.ok){ box.replaceChildren(el('div',{class:'empty card'},el('strong',{textContent:'Can’t load the chart'}),r.error)); return; }
+  const n=c.roster.length;
+  let L=r.layout?JSON.parse(JSON.stringify(r.layout)):{rows:Math.min(12,Math.max(3,Math.ceil(n/6))),cols:6,seats:{},off:[]};
+  let tool='students', sel=null, dirty=false, saving=false, dragging=null, everSaved=!!r.layout;
+  const seatOf=email=>Object.keys(L.seats).find(k=>L.seats[k]===email);
+  const openDesks=()=>{ const out=[]; for(let r=0;r<L.rows;r++) for(let k=0;k<L.cols;k++){ const key=r+'-'+k; if(!L.off.includes(key)) out.push(key); } return out; };
+  const changed=()=>{ dirty=true; sel=null; draw(); };
+  function fitInside(){ Object.keys(L.seats).forEach(k=>{ const [a,b]=k.split('-').map(Number); if(a>=L.rows||b>=L.cols) delete L.seats[k]; }); L.off=L.off.filter(k=>{ const [a,b]=k.split('-').map(Number); return a<L.rows&&b<L.cols; }); }
+  function fill(list){ L.seats={}; const desks=openDesks(); list.forEach((s,i)=>{ if(desks[i]) L.seats[desks[i]]=s.email; }); if(list.length>desks.length) toast((list.length-desks.length)+' student'+(list.length-desks.length===1?'':'s')+' didn’t fit. Add more desks.'); changed(); }
+  // move: from = {email} (not seated) or {key}; to = desk key or 'pool'
+  function move(from,to){
+    const who=from.key?L.seats[from.key]:from.email; if(!who) return;
+    if(to==='pool'){ if(from.key) delete L.seats[from.key]; return changed(); }
+    if(from.key===to) { sel=null; return draw(); }
+    const there=L.seats[to];
+    if(from.key){ if(there) L.seats[from.key]=there; else delete L.seats[from.key]; }
+    L.seats[to]=who; changed();
+  }
+  function deskClick(key){
+    if(tool==='desks'){ if(L.off.includes(key)) L.off=L.off.filter(k=>k!==key); else { L.off.push(key); delete L.seats[key]; } return changed(); }
+    if(sel) return move(sel,key);
+    if(L.seats[key]){ sel={key}; draw(); } else toast('Pick a student first, then tap a desk.');
+  }
+  const dnd=(node,from)=>{ node.draggable=true; node.addEventListener('dragstart',e=>{ dragging=from; e.dataTransfer.effectAllowed='move'; e.dataTransfer.setData('text/plain','seat'); }); node.addEventListener('dragend',()=>{ dragging=null; }); };
+  const target=(node,to)=>{ node.addEventListener('dragover',e=>{ if(!dragging) return; e.preventDefault(); node.classList.add('drop'); }); node.addEventListener('dragleave',()=>node.classList.remove('drop')); node.addEventListener('drop',e=>{ e.preventDefault(); node.classList.remove('drop'); if(dragging){ const f=dragging; dragging=null; move(f,to); } }); };
+  const stepper=(label,get,set)=>el('span',{class:'stepper'}, label, el('button',{type:'button','aria-label':'Fewer '+label.toLowerCase(),textContent:'−',onclick:()=>{ if(get()>1){ set(get()-1); fitInside(); changed(); } }}), el('b',{textContent:get()}), el('button',{type:'button','aria-label':'More '+label.toLowerCase(),textContent:'+',onclick:()=>{ if(get()<12){ set(get()+1); changed(); } }}));
+  async function save(){ saving=true; draw(); const res=await call('seatingSave',{classId:c.id,layout:L}); saving=false; if(location.hash!==here) return; if(!res.ok){ toast(res.error); return draw(); } L=res.layout; dirty=false; everSaved=true; toast('Seating chart saved. Students can see their seat on the Attendance tab.'); draw(); }
+  function draw(){
+    const seated=new Set(Object.values(L.seats)), loose=sortedRoster(c).filter(s=>!seated.has(s.email));
+    const tools=el('section',{class:'card noprint',style:'display:grid;gap:12px'},
+      el('div',{class:'attbar'},
+        el('div',{class:'grp'}, stepper('Rows',()=>L.rows,v=>L.rows=v), stepper('Columns',()=>L.cols,v=>L.cols=v)),
+        el('div',{class:'seg',role:'group','aria-label':'What tapping does'}, [['students','Move students'],['desks','Add / remove desks']].map(([k,l])=>el('button',{type:'button','aria-pressed':String(tool===k),textContent:l,onclick:()=>{ tool=k; sel=null; draw(); }})))),
+      el('div',{class:'grp',style:'display:flex;flex-wrap:wrap;gap:8px'},
+        el('button',{class:'btn ghost small',type:'button',textContent:'🔀 Shuffle',onclick:()=>fill(shuffle(c.roster.slice()))}),
+        el('button',{class:'btn ghost small',type:'button',textContent:'A → Z',onclick:()=>fill(sortedRoster(c))}),
+        el('button',{class:'btn ghost small',type:'button',textContent:'Clear seats',onclick:()=>{ L.seats={}; changed(); }}),
+        el('button',{class:'btn ghost small',type:'button',textContent:'🖨 Print',onclick:()=>print()})),
+      el('p',{class:'fine',style:'margin:0',textContent: tool==='desks' ? 'Tap a spot to remove a desk (for aisles or empty space). Tap again to put it back.'
+        : sel ? (sel.key?'Now tap another desk to move '+shortName(rosterName(c,L.seats[sel.key]))+' there (or swap), or tap “Not seated” to take them out.':'Now tap a desk for '+shortName(rosterName(c,sel.email))+'.')
+        : 'Tap a student, then tap a desk. On a computer you can also drag them.'}));
+    const grid=el('div',{class:'desks',style:'--cols:'+L.cols});
+    for(let r=0;r<L.rows;r++) for(let k=0;k<L.cols;k++){ const key=r+'-'+k, email=L.seats[key];
+      if(L.off.includes(key)){ grid.append(el('button',{type:'button',class:'desk off'+(tool==='desks'?' show':''),'aria-label':'No desk here',textContent:tool==='desks'?'＋':'',onclick:()=>deskClick(key),disabled:tool!=='desks'})); continue; }
+      const d=email ? el('button',{type:'button',class:'desk'+(sel&&sel.key===key?' sel':''),title:rosterName(c,email),onclick:()=>deskClick(key)}, avatar(rosterName(c,email),email,28), el('span',{textContent:shortName(rosterName(c,email))}))
+        : el('button',{type:'button',class:'desk open','aria-label':'Empty desk',onclick:()=>deskClick(key)}, tool==='desks'?'✕':'');
+      if(email&&tool==='students') dnd(d,{key}); if(tool==='students') target(d,key); grid.append(d); }
+    const pool=el('div',{class:'pool',role:sel&&sel.key?'button':null,onclick:e=>{ if(sel&&sel.key&&e.target===pool) move(sel,'pool'); }},
+      loose.length ? loose.map(s=>{ const ch=el('button',{type:'button',class:'chip','aria-pressed':String(!!(sel&&sel.email===s.email)),onclick:()=>{ if(tool!=='students'){ tool='students'; } sel=sel&&sel.email===s.email?null:{email:s.email}; draw(); }}, avatar(rosterName(c,s.email),s.email,24), shortName(rosterName(c,s.email))); dnd(ch,{email:s.email}); return ch; })
+        : el('span',{class:'fine',style:'padding:6px',textContent:n?'Everyone has a seat 🎉':'No students yet. Add them on the People tab.'}));
+    target(pool,'pool');
+    const out=[tools,
+      el('div',{class:'room',style:'margin-top:14px'}, el('div',{class:'front',textContent:'Front of room · '+c.name}), grid),
+      el('h3',{class:'ghead noprint',style:'margin-top:18px'}, 'Not seated', el('span',{class:'pill p-dim',textContent:loose.length}), sel&&sel.key?el('button',{class:'btn ghost small',type:'button',style:'text-transform:none;letter-spacing:0',textContent:'↩ Take '+shortName(rosterName(c,L.seats[sel.key]))+' out of their seat',onclick:()=>move(sel,'pool')}):null),
+      el('div',{class:'noprint'},pool),
+      el('div',{class:'savebar'}, el('span',{}, el('b',{textContent:seated.size+' of '+n+' seated'}), ' · ', dirty?'Not saved yet':(everSaved?'Saved ✓':'Not saved yet')),
+        el('button',{class:'btn lamp',type:'button',disabled:!dirty||saving,textContent:saving?'Saving…':'Save seating chart',onclick:save}))];
+    const y=window.scrollY; box.replaceChildren(...out); window.scrollTo(0,y);
+  }
+  draw();
 }
 
 /* ---------------- assignment page ---------------- */
