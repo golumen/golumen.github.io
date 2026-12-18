@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Lumen</title>
 <meta name="description" content="Lumen: courses, assignments, online quizzes and tests, and grades in one place.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#17153a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lumen">
+<link rel="apple-touch-icon" href="icon-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%2317153a'/%3E%3Ccircle cx='16' cy='16' r='6' fill='%23ffb627'/%3E%3Cg stroke='%23ffb627' stroke-width='2.4' stroke-linecap='round'%3E%3Cpath d='M16 4v3M16 25v3M4 16h3M25 16h3M7.5 7.5l2.1 2.1M22.4 22.4l2.1 2.1M7.5 24.5l2.1-2.1M22.4 9.6l2.1-2.1'/%3E%3C/g%3E%3C/svg%3E">
@@ -19,11 +25,16 @@
   --display:"Sora","Avenir Next",system-ui,sans-serif; --body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif; --r:14px;
   color-scheme:light;
 }
-@media (prefers-color-scheme: dark){:root{
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
   --rail:#0d0c22; --rail-ink:#dcd9ff; --rail-dim:#8a86bd;
   --bg:#12111f; --paper:#1b1a2e; --ink:#ecebf7; --muted:#a09dbb; --line:#2c2a45; --field:#14132a;
   --accent:#8f84ff; --accent-ink:#120f2e; --accent-soft:#25224a;
   --late:#ff7088; --late-bg:#3b1822; --soon:#f4b95d; --soon-bg:#33270f; --ok:#4fd49a; --ok-bg:#112f20; color-scheme:dark}}
+:root[data-theme=dark]{
+  --rail:#0d0c22; --rail-ink:#dcd9ff; --rail-dim:#8a86bd;
+  --bg:#12111f; --paper:#1b1a2e; --ink:#ecebf7; --muted:#a09dbb; --line:#2c2a45; --field:#14132a;
+  --accent:#8f84ff; --accent-ink:#120f2e; --accent-soft:#25224a;
+  --late:#ff7088; --late-bg:#3b1822; --soon:#f4b95d; --soon-bg:#33270f; --ok:#4fd49a; --ok-bg:#112f20; color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5}
@@ -259,6 +270,76 @@ table.gb{border-collapse:separate;border-spacing:0;font-size:13.5px;min-width:10
 .sugg button{text-align:left;border:0;background:none;padding:7px 10px;border-radius:8px;display:grid}
 .sugg button:hover,.sugg button:focus{background:var(--accent-soft)}
 .sugg small{color:var(--muted)}
+/* calendar */
+.calhead{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calhead h2{font-size:22px}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--paper)}
+.calgrid .dow{font-size:12px;font-weight:700;color:var(--muted);padding:8px;border-bottom:1px solid var(--line);background:var(--field)}
+.calgrid .day{min-height:112px;padding:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.calgrid .day:nth-child(7n){border-right:0}
+.calgrid .day.out{background:var(--field);opacity:.55}
+.calgrid .day .dn{font-size:12.5px;font-weight:700;color:var(--muted)}
+.calgrid .day.today .dn{background:var(--lamp);color:var(--lamp-ink);border-radius:999px;width:24px;height:24px;display:grid;place-items:center}
+.cev{display:block;font-size:12px;font-weight:600;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--cc) 18%,transparent);color:var(--ink);text-decoration:none;border-left:3px solid var(--cc);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cev.done{opacity:.5;text-decoration:line-through}
+.calagenda{display:none}
+@media (max-width:760px){.calgrid{display:none}.calagenda{display:grid;gap:6px}}
+/* modules + discussions */
+.mod{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.mod .mhd{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 14px;background:var(--field);border-bottom:1px solid var(--line)}
+.mod .mhd h3{font-size:16px;margin-right:auto}
+.mod .mit{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);min-width:0}
+.mod .mit:last-child{border-bottom:0}
+.mod .mit .ic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.mod .mit .ic svg{width:16px;height:16px}
+.mod .mit .tx{flex:1;min-width:0}
+.mod .mit .tx b,.mod .mit .tx a{overflow-wrap:anywhere}
+.mod .mit .tx small{display:block;color:var(--muted);font-size:12.5px}
+.mod .notebody{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;background:var(--field);border-radius:8px;padding:10px 12px;margin-top:8px}
+.donebtn{width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);background:transparent;display:grid;place-items:center;padding:0;color:transparent;flex:none}
+.donebtn.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.donebtn svg{width:14px;height:14px}
+.prog2{height:6px;border-radius:9px;background:var(--line);overflow:hidden;width:90px}
+.prog2 i{display:block;height:100%;background:var(--ok)}
+.post{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper)}
+.post .ph{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:baseline;font-size:13px;color:var(--muted)}
+.post .ph b{color:var(--ink);font-size:14px}
+.post .pb{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0}
+.post .replies{display:grid;gap:8px;margin-top:8px;padding-left:12px;border-left:2px solid var(--line)}
+.post .post{border:0;padding:0;background:transparent}
+.alert{display:flex;gap:12px;align-items:center;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--paper);text-decoration:none;color:var(--ink)}
+.alert.new{border-color:var(--lamp);box-shadow:inset 4px 0 0 var(--lamp)}
+.alert .ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+.alert .ic svg{width:18px;height:18px}
+.alert .tx{flex:1;min-width:0}
+.alert .tx b{display:block;overflow-wrap:anywhere}
+.alert .tx small{color:var(--muted);font-size:12.5px;overflow-wrap:anywhere}
+/* avatars, files, rubric */
+.av{border-radius:50%;display:inline-grid;place-items:center;background:hsl(var(--ah,250) 50% 46%);color:#fff;font-weight:700;overflow:hidden;flex:none;line-height:1}
+.av img{width:100%;height:100%;object-fit:cover;display:block}
+.fchip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--field);border-radius:10px;padding:7px 10px;font-size:13.5px;font-weight:600;max-width:100%;color:var(--ink);text-align:left}
+.fchip span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.fchip small{color:var(--muted);font-weight:500;flex:none}
+.fchip svg{width:16px;height:16px;color:var(--accent);flex:none}
+.fchip:hover{border-color:var(--accent)}
+.fwrap{display:inline-flex;align-items:center;gap:4px;max-width:100%}
+.files{display:flex;flex-wrap:wrap;gap:6px}
+table.rub{width:100%;border-collapse:collapse;font-size:14px}
+.rub th,.rub td{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.rub th{font-size:12px;color:var(--muted);font-weight:700}
+.rub th.n,.rub td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rubrow{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,2fr) 90px auto;gap:6px;align-items:center}
+@media (max-width:640px){.rubrow{grid-template-columns:1fr 1fr}}
+.rubgrade{display:grid;gap:6px}
+.rubgrade .rg{display:flex;align-items:center;gap:8px;font-size:13.5px}
+.rubgrade .rg span{flex:1;min-width:0}
+.rubgrade .rg input{width:76px}
+.bankpanel{border:1px solid var(--accent);border-radius:14px;padding:14px;background:var(--paper);display:grid;gap:8px;max-height:420px;overflow:auto}
+.bankpanel label{display:flex;gap:8px;align-items:flex-start;font-size:14px;padding:6px 8px;border-radius:8px}
+.bankpanel label:hover{background:var(--field)}
+.seg{display:inline-flex;justify-self:start;max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:7px 14px;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -307,6 +388,12 @@ const ICON = {
   check:'<path d="M4 12l5 5L20 6"/>',
   plus:'<path d="M12 5v14M5 12h14"/>',
   mega:'<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  bell:'<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  layers:'<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  note:'<path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h4"/>',
   mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>',
   star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"/>',
   trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
@@ -322,6 +409,35 @@ function swatches(current, onPick){ return el('div',{class:'swatches','aria-labe
 function confirmBtn(key, label, question, doIt, danger=true){ return confirmKey===key
   ? el('span',{class:'confirm'}, question, el('button',{class:'btn small '+(danger?'danger':''),type:'button',textContent:label,onclick:()=>{ confirmKey=null; doIt(); }}), el('button',{class:'btn ghost small',type:'button',textContent:'Cancel',onclick:()=>{ confirmKey=null; render(); }}))
   : el('button',{class:'btn ghost small',type:'button',textContent:label,onclick:()=>{ confirmKey=key; render(); }}); }
+
+/* ================= theme ================= */
+function applyTheme(){ const t=local.get('theme','system'); if(t==='system') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme=t; }
+applyTheme();
+
+/* ================= profile pictures ================= */
+let avatarMap={byEmail:{},byAddr:{}}, avatarsLoaded=false;
+async function loadAvatars(){ const r=await call('avatars'); if(r.ok){ avatarMap=r; avatarsLoaded=true; document.querySelectorAll('.av[data-av]').forEach(fillAv); } }
+function initials(n){ return String(n||'?').replace(/^(mr|mrs|ms|miss|mx|dr|coach)\.?\s+/i,'').split(/\s+/).map(w=>w[0]||'').join('').slice(0,2).toUpperCase()||'?'; }
+function hue(s){ let h=0; for(const ch of String(s)) h=(h*31+ch.charCodeAt(0))%360; return h; }
+function avatar(name, key, size=32){ const d=el('span',{class:'av','aria-hidden':'true',style:'width:'+size+'px;height:'+size+'px;font-size:'+Math.round(size*.4)+'px;--ah:'+hue(key||name)}); d.dataset.av=key||''; d.dataset.nm=name||'?'; fillAv(d); return d; }
+function fillAv(d){ const src=avatarMap.byEmail[d.dataset.av]||avatarMap.byAddr[d.dataset.av]; if(src) d.replaceChildren(el('img',{src,alt:''})); else d.textContent=initials(d.dataset.nm); }
+
+/* ================= files ================= */
+function fmtSize(n){ n=Number(n)||0; return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'; }
+function fileChip(f, onRemove){ const b=el('button',{class:'fchip',type:'button',title:'Download '+f.name,onclick:()=>downloadFile(f)}, svg(ICON.doc), el('span',{textContent:f.name}), el('small',{textContent:fmtSize(f.size)}));
+  return onRemove ? el('span',{class:'fwrap'}, b, el('button',{class:'iconbtn',type:'button','aria-label':'Remove '+f.name,textContent:'✕',onclick:onRemove})) : b; }
+function fileList(files, onRemove){ return files&&files.length ? el('div',{class:'files'}, files.map((f,i)=>fileChip(f, onRemove?()=>onRemove(i):null))) : null; }
+async function downloadFile(f){
+  toast('Getting '+f.name+'…'); const r=await call('fileGet',{id:f.id}); if(!r.ok) return toast(r.error);
+  const bin=atob(r.data), u8=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u8[i]=bin.charCodeAt(i);
+  const url=URL.createObjectURL(new Blob([u8],{type:r.type||'application/octet-stream'})); const a=el('a',{href:url}); a.download=r.name; document.body.append(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),60000); }
+function pickAndUpload(classId, onDone){
+  const inp=el('input',{type:'file',multiple:true}); inp.onchange=async()=>{ for(const file of inp.files){
+    if(file.size>8*1024*1024){ toast(file.name+' is bigger than 8 MB.'); continue; }
+    toast('Uploading '+file.name+'…');
+    const data=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(String(fr.result).split(',')[1]||''); fr.onerror=rej; fr.readAsDataURL(file); });
+    const r=await call('fileUpload',{classId,name:file.name,type:file.type||'application/octet-stream',data}); if(!r.ok){ toast(r.error); continue; } toast('Uploaded '+file.name); onDone(r.file); } };
+  inp.click(); }
 
 /* ================= server calls ================= */
 let acct = local.get('account', null) || (()=>{ try{ return JSON.parse(localStorage.getItem('hwhq.account')||'null'); }catch(e){ return null; } })();   // signed in on Homework HQ? same account
@@ -340,7 +456,7 @@ async function pwHash(email,pw){
 }
 let data=null, loading=false, confirmKey=null;
 async function refresh(){ if(!acct||loading) return; loading=true; const r=await call('dashboard'); loading=false;
-  if(r.ok){ data=r; acct.user=r.user; local.set('account',acct); render(); } else if(!r.signedOut){ toast(r.error); } }
+  if(r.ok){ data=r; acct.user=r.user; local.set('account',acct); render(); if(!avatarsLoaded) loadAvatars(); } else if(!r.signedOut){ toast(r.error); } }
 async function act(action, body, okMsg){ const r=await call(action,body); if(!r.ok){ toast(r.error); return null; } if(okMsg) toast(okMsg); await refresh(); return r; }
 document.addEventListener('visibilitychange',()=>{ if(!document.hidden && acct && !selfManaged()) refresh(); });
 setInterval(()=>{ if(acct && !document.hidden && !selfManaged()) refresh(); },120000);
@@ -349,6 +465,7 @@ setInterval(()=>{ if(acct && !document.hidden && !selfManaged()) refresh(); },12
 const isTeacher = () => acct && acct.user.role==='teacher';
 const course = id => data.classes.find(c=>c.id===id);
 const asg = id => data.assignments.find(a=>a.id===id);
+const topic = id => (data.topics||[]).find(t=>t.id===id);
 const finished = s => s.status!=='in-progress';
 function subsOf(aid, email){ return data.submissions.filter(s=>s.assignmentId===aid && finished(s) && (!email || s.email===email)); }
 function bestScore(aid, email){ const sc=subsOf(aid,email).filter(s=>s.score!=null).map(s=>s.score); return sc.length?Math.max(...sc):null; }
@@ -397,6 +514,9 @@ function render(){
     else if(r.name==='a' && asg(r.a) && r.b==='take' && !isTeacher()) quizView(page, asg(r.a));
     else if(r.name==='a' && asg(r.a)) assignmentView(page, asg(r.a));
     else if(r.name==='mail') mailView(page, r);
+    else if(r.name==='calendar') calendarView(page);
+    else if(r.name==='alerts') alertsView(page);
+    else if(r.name==='d' && topic(r.a)) topicView(page, topic(r.a));
     else if(r.name==='grades' && !isTeacher()) allGradesView(page);
     else if(r.name==='account') accountView(page);
     else dashboardView(page);
@@ -408,10 +528,12 @@ function railView(r){
   return el('nav',{class:'rail','aria-label':'Main'},
     el('a',{class:'brand',href:'#/','aria-label':'Lumen home'}, lampLogo(38)),
     item('#/','home','Dashboard', r.name==='home'),
+    item('#/calendar','cal','Calendar', r.name==='calendar'),
     !isTeacher() ? item('#/grades','grades','Grades', r.name==='grades') : null,
     (()=>{ const m=item('#/mail','mail','Mail', r.name==='mail'); if(data&&data.mailUnread) m.append(el('span',{class:'badge',textContent:data.mailUnread>99?'99+':data.mailUnread})); return m; })(),
     item(HQ_URL,'hq','Planner',false),
-    item('#/account','user','Account', r.name==='account'),
+    (()=>{ const b=item('#/alerts','bell','Alerts', r.name==='alerts'); const n=data?newAlertCount():0; if(n) b.append(el('span',{class:'badge',textContent:n>99?'99+':n})); return b; })(),
+    (()=>{ const a=el('a',{class:'item',href:'#/account','aria-current':r.name==='account'?'page':null}, avatar(acct.user.name,acct.user.email,24), 'Account'); return a; })(),
     data && data.classes.length ? el('div',{class:'sep'}) : null,
     data ? el('div',{class:'cdots'}, data.classes.map(c=>el('a',{href:'#/c/'+c.id,title:c.name,style:'--cc:'+c.color,'aria-current':curCourse===c.id?'page':null,textContent:c.name.replace(/[^\p{L}\p{N} ]/gu,'').split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase()||'•'}))) : null);
 }
@@ -474,11 +596,11 @@ function newsCard(n, showCourse){
 
 /* ---------------- course ---------------- */
 function courseView(page, c, tab){
-  const tabs=[['home','Home'],['assignments','Assignments'],['grades','Grades']].concat(isTeacher()?[['people','People ('+c.roster.length+')'],['settings','Settings']]:[]);
+  const tabs=[['home','Home'],['modules','Modules'],['assignments','Assignments'],['discussions','Discussions'],['grades','Grades']].concat(isTeacher()?[['people','People ('+c.roster.length+')'],['settings','Settings']]:[]);
   if(!tabs.some(t=>t[0]===tab)) tab='home';
   page.append(el('div',{class:'cband',style:'--cc:'+c.color}, el('h1',{textContent:c.name}), el('p',{textContent:[isTeacher()?'You teach this course':c.teacher, c.period].filter(Boolean).join(' · ')})),
     el('nav',{class:'tabs','aria-label':'Course'}, tabs.map(([k,l])=>el('a',{href:'#/c/'+c.id+'/'+k,'aria-current':k===tab?'page':null,textContent:l}))));
-  ({home:courseHome, assignments:courseAssignments, grades:isTeacher()?gradebook:courseGradesStudent, people:coursePeople, settings:courseSettings})[tab](page,c);
+  ({home:courseHome, modules:courseModules, discussions:courseDiscussions, assignments:courseAssignments, grades:isTeacher()?gradebook:courseGradesStudent, people:coursePeople, settings:courseSettings})[tab](page,c);
 }
 function courseHome(page,c){
   const left=el('div',{class:'stack'}), right=el('div',{class:'stack'}); page.append(el('div',{class:'cols'},left,right));
@@ -525,7 +647,7 @@ function gradebook(page,c){
   head.append(el('th',{textContent:'Total'})); tbl.append(el('thead',{},head));
   const body=el('tbody');
   for(const s of studs){
-    const tr=el('tr',{}, el('td',{textContent:s.name}));
+    const tr=el('tr',{}, el('td',{}, el('span',{style:'display:inline-flex;gap:8px;align-items:center'},avatar(s.name,s.email,22),s.name)));
     for(const a of cols){
       const sc=bestScore(a.id,s.email), subs=subsOf(a.id,s.email), waiting=subs.some(x=>x.status==='submitted'), missing=sc==null&&!subs.length&&a.submit!=='none'&&a.due&&dayDiff(a.due)<0;
       const td=el('td',{class:'cell '+(waiting&&sc==null?'need':missing?'miss':''),title:s.name+' · '+a.title, textContent: sc!=null?fmtPts(sc):waiting?'●':missing?'0*':'–'});
@@ -550,7 +672,7 @@ function coursePeople(page,c){
   if(!c.roster.length){ page.append(el('div',{class:'empty card'},el('strong',{textContent:'No students yet'}),'Paste their emails above.')); return; }
   const joined=c.roster.filter(s=>s.joined).length;
   page.append(el('h3',{class:'ghead'},'Students',el('span',{class:'pill p-dim',textContent:joined+' joined · '+(c.roster.length-joined)+' invited'})));
-  page.append(el('div',{class:'list'}, c.roster.map(s=>el('div',{class:'row'}, el('span',{class:'ic'},svg(ICON.user)), el('span',{class:'tx'}, el('b',{textContent:s.joined?s.name:s.email}), el('small',{textContent:s.joined?s.email:'Hasn’t made an account yet'})),
+  page.append(el('div',{class:'list'}, c.roster.map(s=>el('div',{class:'row'}, avatar(s.name||s.email,s.email,34), el('span',{class:'tx'}, el('b',{textContent:s.joined?s.name:s.email}), el('small',{textContent:s.joined?s.email:'Hasn’t made an account yet'})),
     el('span',{class:'pill '+(s.joined?'p-ok':'p-soon'),textContent:s.joined?'Joined':'Invited'}), confirmBtn('rm'+s.email,'Remove','Remove from '+c.name+'?',()=>act('rosterRemove',{classId:c.id,email:s.email},'Removed.'))))));
 }
 function courseSettings(page,c){
@@ -571,7 +693,12 @@ function assignmentView(page,a){
     isTeacher()?el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'}, el('a',{class:'btn ghost small',href:'#/a/'+a.id+'/edit',textContent:'Edit'}), confirmBtn('dela','Delete','Delete for everyone, with all grades?',async()=>{ const r=await act('assignDelete',{id:a.id}); if(r){ location.hash='#/c/'+c.id+'/assignments'; toast('Deleted.'); } })):null), facts);
   page.append(head);
   const left=el('div',{class:'stack'}), right=el('div',{class:'stack'}); page.append(el('div',{class:'cols'},left,right));
-  left.append(el('section',{class:'card'}, a.details?el('div',{class:'details',textContent:a.details}):el('p',{class:'muted',style:'margin:0',textContent:'No instructions.'})));
+  left.append(el('section',{class:'card',style:'display:grid;gap:12px'}, a.details?el('div',{class:'details',textContent:a.details}):el('p',{class:'muted',style:'margin:0',textContent:'No instructions.'}), fileList(a.files)));
+  if(a.rubric && a.rubric.length && !isTeacher()){
+    const graded=subsOf(a.id).filter(s=>s.rubricScores).sort((x,y)=>String(y.gradedAt).localeCompare(String(x.gradedAt)))[0];
+    left.append(el('section',{class:'card'}, el('h2',{class:'sec',textContent:'Rubric'}), el('table',{class:'rub'}, el('thead',{},el('tr',{},el('th',{textContent:'What your teacher looks for'}),el('th',{class:'n',textContent:graded?'Your score':'Points'}))),
+      el('tbody',{}, a.rubric.map((row,i)=>el('tr',{}, el('td',{}, el('b',{textContent:row.title}), row.desc?el('div',{class:'fine',textContent:row.desc}):null), el('td',{class:'n',textContent:graded&&graded.rubricScores[i]!=null?fmtPts(graded.rubricScores[i])+' / '+fmtPts(row.points):fmtPts(row.points)})))))));
+  }
   if(isTeacher()) teacherSide(left,right,a,c); else studentSide(left,right,a,c);
 }
 function studentSide(left,right,a,c){
@@ -584,8 +711,13 @@ function studentSide(left,right,a,c){
   }
   if(a.submit==='text'){
     const ta=el('textarea',{id:'subBody',placeholder:'Type your answer, or paste a link (Google Doc, Slides, video…)',maxLength:10000,rows:6});
-    const f=el('form',{class:'card form'}, el('h2',{class:'sec',style:'margin:0',textContent:mine.length?'Turn in again':'Turn it in'}), ta, el('div',{},el('button',{class:'btn',textContent:'Turn in'})), el('p',{class:'fine',style:'margin:0',textContent:'Your teacher sees every version you turn in.'}));
-    f.onsubmit=async e=>{ e.preventDefault(); if(!ta.value.trim()) return ta.focus(); const b=f.querySelector('button'); b.disabled=true; const r=await act('submitWork',{id:a.id,body:ta.value},'Turned in!'); b.disabled=false; if(r) ta.value=''; };
+    const files=[], fbox=el('div');
+    const drawFiles=()=>fbox.replaceChildren(fileList(files,i=>{ files.splice(i,1); drawFiles(); })||'');
+    const go=el('button',{class:'btn',textContent:'Turn in'});
+    const f=el('form',{class:'card form'}, el('h2',{class:'sec',style:'margin:0',textContent:mine.length?'Turn in again':'Turn it in'}), ta, fbox,
+      el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'}, go, el('button',{class:'btn ghost',type:'button',onclick:()=>pickAndUpload(c.id,fl=>{ files.push(fl); drawFiles(); })},svg(ICON.plus),'Add a file')),
+      el('p',{class:'fine',style:'margin:0',textContent:'Files can be up to 8 MB each (photos, PDFs, documents). Your teacher sees every version you turn in.'}));
+    f.onsubmit=async e=>{ e.preventDefault(); if(!ta.value.trim()&&!files.length) return ta.focus(); go.disabled=true; const r=await act('submitWork',{id:a.id,body:ta.value,files:files.map(x=>x.id)},'Turned in!'); go.disabled=false; if(r){ ta.value=''; files.length=0; drawFiles(); } };
     left.append(f);
   }
   if(a.submit==='quiz'){
@@ -603,7 +735,7 @@ function studentSide(left,right,a,c){
     left.append(el('div',{class:'stack',style:'gap:8px'}, mine.map(s=>{ const card=el('div',{class:'subcard'},
       el('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between'}, el('b',{textContent:s.attempt>0?(a.submit==='quiz'?'Attempt '+s.attempt:'Version '+s.attempt):'Graded by your teacher'}),
         el('span',{style:'display:flex;gap:6px;align-items:center'}, s.late?el('span',{class:'pill p-late',textContent:'Late'}):null, s.score!=null?el('span',{class:'pill p-ok',textContent:fmtPts(s.score)+' / '+fmtPts(a.points)}):el('span',{class:'pill p-acc',textContent:'Waiting for grade'}))),
-      s.submittedAt?el('span',{class:'fine',textContent:'Turned in '+when(s.submittedAt)}):null, s.body?el('div',{class:'bd',textContent:s.body}):null, s.comment?el('div',{},el('b',{textContent:'💬 Teacher: '}),el('span',{textContent:s.comment})):null);
+      s.submittedAt?el('span',{class:'fine',textContent:'Turned in '+when(s.submittedAt)}):null, s.body?el('div',{class:'bd',textContent:s.body}):null, fileList(s.files), s.comment?el('div',{},el('b',{textContent:'💬 Teacher: '}),el('span',{textContent:s.comment})):null);
       if(a.submit==='quiz' && s.attempt>0){ const rb=el('button',{class:'linkbtn',type:'button',textContent:'See my answers',onclick:async()=>{ rb.disabled=true; const r=await call('quizReview',{id:s.id}); rb.remove(); if(!r.ok) return toast(r.error); card.append(reviewList(r)); }}); card.append(el('div',{},rb)); }
       return card; })));
   }
@@ -626,11 +758,14 @@ function teacherSide(left,right,a,c){
       const latest=subs[0], best=bestScore(a.id,s.email);
       const score=el('input',{type:'number',step:'any',min:'0',value:latest&&latest.score!=null?latest.score:'','aria-label':'Score for '+s.name});
       const com=el('input',{type:'text',value:latest?latest.comment:'',placeholder:'Comment (optional)',maxLength:2000,'aria-label':'Comment for '+s.name});
-      const save=el('button',{class:'btn small',type:'button',textContent:'Save',onclick:async()=>{ save.disabled=true; await act('grade',{assignmentId:a.id,email:s.email,submissionId:latest?latest.id:undefined,score:score.value===''?'':Number(score.value),comment:com.value},'Saved '+s.name+'’s grade.'); }});
-      const card=el('div',{class:'subcard'}, el('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between'}, el('b',{textContent:s.name}),
+      const rub=a.rubric||[], rin=rub.map((row,i)=>el('input',{type:'number',step:'any',min:'0',value:latest&&latest.rubricScores&&latest.rubricScores[i]!=null?latest.rubricScores[i]:'','aria-label':row.title+' score for '+s.name}));
+      const sumRub=()=>{ score.value=rin.some(x=>x.value!=='')?Math.round(rin.reduce((n,x)=>n+(Number(x.value)||0),0)*100)/100:''; }; rin.forEach(x=>x.oninput=sumRub); if(rub.length) score.readOnly=true;
+      const save=el('button',{class:'btn small',type:'button',textContent:'Save',onclick:async()=>{ save.disabled=true; await act('grade',{assignmentId:a.id,email:s.email,submissionId:latest?latest.id:undefined,score:score.value===''?'':Number(score.value),comment:com.value,rubricScores:rub.length?rin.map(x=>x.value===''?'':Number(x.value)):undefined},'Saved '+s.name+'’s grade.'); }});
+      const card=el('div',{class:'subcard'}, el('div',{style:'display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between'}, el('span',{style:'display:flex;gap:8px;align-items:center'},avatar(s.name,s.email,28),el('b',{textContent:s.name})),
         el('span',{style:'display:flex;gap:6px'}, latest&&latest.late?el('span',{class:'pill p-late',textContent:'Late'}):null, !latest?el('span',{class:'pill p-dim',textContent:a.submit==='none'?(data.assignments.find(x=>x.id===a.id).doneBy||[]).includes(s.email)?'Marked done':'Not done':'Nothing turned in'}):latest.status==='submitted'?el('span',{class:'pill p-soon',textContent:'Needs grading'}):el('span',{class:'pill p-ok',textContent:'Graded'+(best!=null?' · best '+fmtPts(best):'')}))),
         latest&&latest.submittedAt?el('span',{class:'fine',textContent:(a.submit==='quiz'?'Attempt '+latest.attempt+' · ':subs.length>1?'Version '+latest.attempt+' of '+subs.length+' · ':'')+'turned in '+when(latest.submittedAt)}):null,
-        latest&&latest.body?el('div',{class:'bd',textContent:latest.body}):null,
+        latest&&latest.body?el('div',{class:'bd',textContent:latest.body}):null, latest?fileList(latest.files):null,
+        rub.length?el('div',{class:'rubgrade'}, rub.map((row,i)=>el('label',{class:'rg'}, el('span',{textContent:row.title}), rin[i], el('small',{class:'muted',textContent:'/ '+fmtPts(row.points)})))):null,
         el('div',{class:'gradeform'}, el('span',{class:'pts'},score,'/ '+fmtPts(a.points)), com, save));
       if(a.submit==='quiz' && latest && latest.attempt>0){ const rb=el('button',{class:'linkbtn',type:'button',textContent:'See answers',onclick:async()=>{ rb.disabled=true; const q=await call('quizReview',{id:latest.id}); rb.remove(); if(q.ok) card.append(reviewList(q)); else toast(q.error); }}); card.append(el('div',{},rb)); }
       return card; }));
@@ -670,9 +805,9 @@ async function quizView(page,a){
     const qb=el('div',{class:'q',role:'group','aria-label':'Question '+(i+1)}, el('div',{class:'qh'}, el('span',{textContent:'Question '+(i+1)}), el('span',{style:'margin-left:auto',textContent:fmtPts(q.points)+' pt'+(q.points===1?'':'s')})), el('div',{class:'qt',textContent:q.text}));
     const name='q_'+q.id;
     if(q.type==='mc'||q.type==='tf'){ const ch=q.type==='tf'?['True','False']:q.choices;
-      ch.forEach((c,k)=>{ const val=q.type==='tf'?(k===0?'true':'false'):String(k); const inp=el('input',{type:'radio',name,value:val,checked:String(answers[q.id])===val}); inp.onchange=()=>{ answers[q.id]=q.type==='tf'?val:Number(val); save(); }; qb.append(el('label',{class:'opt'},inp,el('span',{textContent:c}))); }); }
+      ch.forEach((c,k)=>{ const val=q.type==='tf'?(k===0?'true':'false'):String(q.choiceIdx?q.choiceIdx[k]:k); const inp=el('input',{type:'radio',name,value:val,checked:String(answers[q.id])===val}); inp.onchange=()=>{ answers[q.id]=q.type==='tf'?val:Number(val); save(); }; qb.append(el('label',{class:'opt'},inp,el('span',{textContent:c}))); }); }
     else if(q.type==='multi'){ qb.append(el('div',{class:'fine',style:'margin:-4px 0 8px',textContent:'Pick all that are right.'}));
-      q.choices.forEach((c,k)=>{ const inp=el('input',{type:'checkbox',name,value:k,checked:Array.isArray(answers[q.id])&&answers[q.id].includes(k)}); inp.onchange=()=>{ const s=new Set(answers[q.id]||[]); inp.checked?s.add(k):s.delete(k); answers[q.id]=[...s].sort(); save(); }; qb.append(el('label',{class:'opt'},inp,el('span',{textContent:c}))); }); }
+      q.choices.forEach((c,k0)=>{ const k=q.choiceIdx?q.choiceIdx[k0]:k0; const inp=el('input',{type:'checkbox',name,value:k,checked:Array.isArray(answers[q.id])&&answers[q.id].includes(k)}); inp.onchange=()=>{ const s=new Set(answers[q.id]||[]); inp.checked?s.add(k):s.delete(k); answers[q.id]=[...s].sort(); save(); }; qb.append(el('label',{class:'opt'},inp,el('span',{textContent:c}))); }); }
     else { const inp=el('input',{type:'text',value:answers[q.id]||'',maxLength:500,'aria-label':'Your answer',placeholder:'Type your answer'}); inp.oninput=()=>{ answers[q.id]=inp.value; save(); }; qb.append(inp); }
     form.append(qb);
   });
@@ -701,7 +836,9 @@ function editorView(page, a, c, kind){
   selfView=location.hash;
   const isNew=!a, st={ title:a?a.title:'', type:a?a.type:(kind==='quiz'?'Quiz':'Homework'), due:a?a.due:ymd(addDays(new Date(),7)), details:a?a.details:'', points:a&&a.points!=null?a.points:(kind==='quiz'?'':10),
     submit:a?a.submit:(kind==='quiz'?'quiz':'text'), timeLimit:a?a.timeLimit:0, attempts:a?a.attempts:1, showAnswers:a?a.showAnswers:true,
-    quiz:a&&a.quiz?JSON.parse(JSON.stringify(a.quiz)):(kind==='quiz'?[newQ('mc')]:[]) };
+    quiz:a&&a.quiz?JSON.parse(JSON.stringify(a.quiz)):(kind==='quiz'?[newQ('mc')]:[]),
+    rubric:a&&a.rubric?JSON.parse(JSON.stringify(a.rubric)):[], files:a&&a.files?a.files.slice():[], shuffleQuestions:a?a.shuffleQuestions:false, shuffleChoices:a?a.shuffleChoices:false, pick:a?a.pick:0 };
+  let bankOpen=false, bank=null;
   page.append(el('div',{class:'crumbs'}, el('a',{href:'#/c/'+c.id+'/assignments',textContent:c.name}), ' / '+(isNew?'New':'Edit')));
   page.append(el('div',{class:'head'}, el('h1',{textContent:isNew?(st.submit==='quiz'?'New quiz, test or final':'New assignment'):'Edit '+a.title})));
   if(!isNew && data.submissions.some(s=>s.assignmentId===a.id) && a.submit==='quiz') page.append(el('p',{class:'card',style:'border-color:var(--soon);margin-top:0',textContent:'Students already took this. Changing the answer key won’t re-grade old attempts. You can fix scores in the gradebook.'}));
@@ -712,18 +849,36 @@ function editorView(page, a, c, kind){
     const title=el('input',{type:'text',id:'edTitle',value:st.title,maxLength:140,placeholder:st.submit==='quiz'?'e.g. Chapter 5 Test':'e.g. Lab report: plant cells','aria-label':'Title'}); title.oninput=()=>st.title=title.value;
     const type=typeSelect(st.type); type.id='edType'; type.onchange=()=>st.type=type.value;
     const due=el('input',{type:'date',id:'edDue',value:st.due||''}); due.onchange=()=>st.due=due.value;
-    const pts=el('input',{type:'number',id:'edPts',min:'0',step:'any',value:st.points,disabled:st.submit==='quiz'}); pts.oninput=()=>st.points=pts.value;
+    const rubTotal=st.rubric.reduce((n,x)=>n+(Number(x.points)||0),0), useRub=st.submit!=='quiz'&&st.rubric.length>0;
+    const pts=el('input',{type:'number',id:'edPts',min:'0',step:'any',value:useRub?rubTotal:st.points,disabled:st.submit==='quiz'||useRub}); pts.oninput=()=>st.points=pts.value;
     const det=el('textarea',{id:'edDetails',value:st.details,maxLength:3000,rows:5,placeholder:'Instructions for students'}); det.oninput=()=>st.details=det.value;
-    body.append(el('section',{class:'card ed'}, el('label',{class:'f'},'Title',title), el('div',{class:'two'}, el('label',{class:'f'},'Type',type), el('label',{class:'f'},'Due date',due), el('label',{class:'f'},st.submit==='quiz'?'Points (adds up the questions)':'Points (leave blank for none)',pts)), el('label',{class:'f'},'Instructions',det)));
+    body.append(el('section',{class:'card ed'}, el('label',{class:'f'},'Title',title), el('div',{class:'two'}, el('label',{class:'f'},'Type',type), el('label',{class:'f'},'Due date',due), el('label',{class:'f'},st.submit==='quiz'?'Points (adds up the questions)':useRub?'Points (adds up the rubric)':'Points (leave blank for none)',pts)), el('label',{class:'f'},'Instructions',det),
+      el('div',{class:'f'}, el('span',{class:'fine',textContent:'Files for students'}), fileList(st.files,i=>{ st.files.splice(i,1); draw(); }), el('div',{},el('button',{class:'btn ghost small',type:'button',onclick:()=>pickAndUpload(c.id,f=>{ st.files.push(f); draw(); })},svg(ICON.plus),'Attach a file')))));
     const kinds=[['none','Check off','Students just mark it done.'],['text','Turn in work','Students type an answer or paste a link. You grade it.'],['quiz','Online quiz / test','Students take it here. It grades itself.']];
     body.append(el('section',{class:'card ed'}, el('b',{textContent:'How do students do it?'}), el('div',{class:'kinds'}, kinds.map(([k,t,d])=>el('button',{type:'button','aria-pressed':String(st.submit===k),onclick:()=>{ st.submit=k; if(k==='quiz'&&!st.quiz.length) st.quiz.push(newQ('mc')); if(k==='quiz'&&!['Quiz','Test','Final'].includes(st.type)) st.type='Quiz'; draw(); }}, el('b',{textContent:t}), el('span',{textContent:d}))))));
+    if(st.submit!=='quiz'){
+      const rows=st.rubric.map((row,i)=>{ const t=el('input',{type:'text',value:row.title,maxLength:100,placeholder:'Criterion (e.g. Evidence)','aria-label':'Criterion'}); t.oninput=()=>row.title=t.value;
+        const d=el('input',{type:'text',value:row.desc||'',maxLength:300,placeholder:'What earns full points','aria-label':'Description'}); d.oninput=()=>row.desc=d.value;
+        const p=el('input',{type:'number',min:'0',step:'any',value:row.points,'aria-label':'Points'}); p.oninput=()=>row.points=Number(p.value)||0; p.onchange=()=>draw();
+        return el('div',{class:'rubrow'},t,d,p,el('button',{class:'iconbtn',type:'button','aria-label':'Remove row',textContent:'✕',onclick:()=>{ st.rubric.splice(i,1); draw(); }})); });
+      body.append(el('section',{class:'card ed'}, el('b',{textContent:'Rubric (optional)'}), el('span',{class:'fine',style:'margin-top:-8px',textContent:'Grade in parts, like Thesis 5 pts + Evidence 10 pts. Students see it before they start.'}), rows,
+        el('div',{},el('button',{class:'btn ghost small',type:'button',onclick:()=>{ st.rubric.push({title:'',desc:'',points:5}); draw(); }},svg(ICON.plus),'Add a row'))));
+    }
     if(st.submit==='quiz'){
       const tl=el('input',{type:'number',id:'edTime',min:'0',max:'300',value:st.timeLimit}); tl.oninput=()=>st.timeLimit=tl.value;
       const at=el('input',{type:'number',id:'edAtt',min:'1',max:'10',value:st.attempts}); at.oninput=()=>st.attempts=at.value;
       const sa=el('input',{type:'checkbox',id:'edShow',checked:st.showAnswers}); sa.onchange=()=>st.showAnswers=sa.checked;
-      body.append(el('section',{class:'card ed'}, el('b',{textContent:'Quiz settings'}), el('div',{class:'two'}, el('label',{class:'f'},'Time limit in minutes (0 = no limit)',tl), el('label',{class:'f'},'Attempts allowed',at)), el('label',{class:'toggle'},sa,'Show students the right answers after they turn it in')));
+      const sq=el('input',{type:'checkbox',id:'edShQ',checked:st.shuffleQuestions}); sq.onchange=()=>st.shuffleQuestions=sq.checked;
+      const sc=el('input',{type:'checkbox',id:'edShC',checked:st.shuffleChoices}); sc.onchange=()=>st.shuffleChoices=sc.checked;
+      const pk=el('input',{type:'number',id:'edPick',min:'0',max:String(st.quiz.length),value:st.pick||0}); pk.oninput=()=>st.pick=Number(pk.value)||0;
+      body.append(el('section',{class:'card ed'}, el('b',{textContent:'Quiz settings'}), el('div',{class:'two'}, el('label',{class:'f'},'Time limit in minutes (0 = no limit)',tl), el('label',{class:'f'},'Attempts allowed',at), el('label',{class:'f'},'Random questions per student (0 = all)',pk)),
+        el('label',{class:'toggle'},sa,'Show students the right answers after they turn it in'), el('label',{class:'toggle'},sq,'Shuffle the order of questions'), el('label',{class:'toggle'},sc,'Shuffle the answer choices'),
+        el('span',{class:'fine',textContent:'Random questions: each student gets a different set from the questions below, so they can’t copy. Points are scaled to match.'})));
       const total=st.quiz.reduce((n,q)=>n+(Number(q.points)||0),0);
       body.append(el('div',{class:'head',style:'margin:6px 0 0'}, el('h2',{style:'font-size:20px',textContent:'Questions ('+st.quiz.length+')'}), el('span',{class:'pill p-acc',textContent:fmtPts(total)+' points total'})));
+      body.append(el('div',{style:'display:flex;flex-wrap:wrap;gap:8px'}, el('button',{class:'btn ghost small',type:'button',onclick:async()=>{ bankOpen=!bankOpen; if(bankOpen&&!bank){ const r=await call('bankList'); bank=r.ok?r.questions:[]; } draw(); }},bankOpen?'Close question bank':'Add from question bank'),
+        st.quiz.length?el('button',{class:'btn ghost small',type:'button',onclick:()=>saveToBank(st.quiz)},'Save all to question bank'):null));
+      if(bankOpen) body.append(bankPanel());
       st.quiz.forEach((q,i)=>body.append(qEditor(q,i)));
       body.append(el('div',{style:'display:flex;flex-wrap:wrap;gap:8px'}, [['mc','Multiple choice'],['multi','Select all'],['tf','True / false'],['short','Short answer']].map(([t,l])=>el('button',{class:'btn ghost small',type:'button',onclick:()=>{ st.quiz.push(newQ(t)); draw(); body.lastElementChild.previousElementSibling.querySelector('textarea').focus(); }},svg(ICON.plus),l))));
     }
@@ -739,6 +894,7 @@ function editorView(page, a, c, kind){
     const box=el('div',{class:'qed'}, el('div',{class:'top'}, el('span',{class:'n',textContent:'Question '+(i+1)}), typ, el('label',{class:'pts',style:'display:flex;gap:6px;align-items:center;font-size:13px;font-weight:600;color:var(--muted)'},pts,'pts'),
       el('button',{class:'iconbtn',type:'button',title:'Move up',textContent:'↑',onclick:()=>move(-1)}), el('button',{class:'iconbtn',type:'button',title:'Move down',textContent:'↓',onclick:()=>move(1)}),
       el('button',{class:'iconbtn',type:'button',textContent:'Copy',onclick:()=>{ const cp=JSON.parse(JSON.stringify(q)); cp.id=qid(); st.quiz.splice(i+1,0,cp); draw(); }}),
+      el('button',{class:'iconbtn',type:'button',title:'Save to question bank',textContent:'Bank',onclick:()=>saveToBank([q])}),
       el('button',{class:'iconbtn',type:'button',textContent:'Delete',onclick:()=>{ st.quiz.splice(i,1); draw(); }})), txt);
     if(q.type==='mc'||q.type==='multi'){
       box.append(el('span',{class:'fine',textContent:q.type==='mc'?'Click the circle next to the right answer.':'Check every right answer.'}));
@@ -756,9 +912,24 @@ function editorView(page, a, c, kind){
     }
     return box;
   }
+  async function saveToBank(list){
+    const topic=prompt('Save to which topic in your question bank? (e.g. Cells, Chapter 4)', list.length>1?st.title:''); if(topic===null) return;
+    const r=await call('bankSave',{topic:topic||'General',questions:list.map(q=>Object.assign({},q,{choices:q.choices?q.choices.map(x=>x.trim()):undefined}))});
+    if(!r.ok) return toast(r.error); bank=null; toast('Saved '+r.saved+' question'+(r.saved>1?'s':'')+' to your bank.'); }
+  function bankPanel(){
+    if(!bank) return el('div',{class:'bankpanel'},'Loading…');
+    if(!bank.length) return el('div',{class:'bankpanel'},el('b',{textContent:'Your question bank is empty'}),el('span',{class:'fine',textContent:'Click “Bank” on any question to save it for later quizzes.'}));
+    const picked=new Set(), topics=[...new Set(bank.map(b=>b.topic))].sort();
+    const add=el('button',{class:'btn small',type:'button',textContent:'Add selected',onclick:()=>{ bank.filter(b=>picked.has(b.id)).forEach(b=>{ const q=JSON.parse(JSON.stringify(b.question)); q.id=qid(); st.quiz.push(q); }); bankOpen=false; toast('Added '+picked.size+' question'+(picked.size===1?'':'s')+'.'); draw(); }});
+    return el('div',{class:'bankpanel'}, el('div',{style:'display:flex;justify-content:space-between;align-items:center;gap:8px'},el('b',{textContent:'Question bank ('+bank.length+')'}),add),
+      topics.map(t=>el('div',{}, el('div',{class:'ghead',style:'margin:8px 0 4px'},t, el('button',{class:'linkbtn',type:'button',textContent:'select all',onclick:e=>{ e.target.closest('div').parentNode.querySelectorAll('input').forEach(x=>{ x.checked=true; x.dispatchEvent(new Event('change')); }); }})),
+        bank.filter(b=>b.topic===t).map(b=>{ const cb=el('input',{type:'checkbox'}); cb.onchange=()=>{ cb.checked?picked.add(b.id):picked.delete(b.id); add.textContent='Add selected ('+picked.size+')'; };
+          return el('div',{style:'display:flex;align-items:flex-start;gap:6px'}, el('label',{style:'flex:1'},cb,el('span',{},b.question.text.slice(0,140),el('small',{class:'muted',textContent:'  ·  '+{mc:'Multiple choice',multi:'Select all',tf:'True/false',short:'Short answer'}[b.question.type]+' · '+fmtPts(b.question.points)+' pt'}))),
+            el('button',{class:'iconbtn',type:'button','aria-label':'Delete from bank',textContent:'✕',onclick:async()=>{ await call('bankDelete',{id:b.id}); bank=bank.filter(x=>x.id!==b.id); draw(); }})); }))));
+  }
   async function saveIt(){
     err.textContent=''; const b=$('edSave'); if(!st.title.trim()){ err.textContent='Give it a title.'; $('edTitle').focus(); return; }
-    const payload={title:st.title,type:st.type,due:st.due,details:st.details,submit:st.submit,points:st.points===''?'':Number(st.points),timeLimit:Number(st.timeLimit)||0,attempts:Number(st.attempts)||1,showAnswers:st.showAnswers,quiz:st.submit==='quiz'?st.quiz.map(q=>Object.assign({},q,{choices:q.choices?q.choices.map(s=>s.trim()):undefined})):[]};
+    const payload={title:st.title,type:st.type,due:st.due,details:st.details,submit:st.submit,points:st.points===''?'':Number(st.points),timeLimit:Number(st.timeLimit)||0,attempts:Number(st.attempts)||1,showAnswers:st.showAnswers,shuffleQuestions:st.shuffleQuestions,shuffleChoices:st.shuffleChoices,pick:Number(st.pick)||0,rubric:st.submit!=='quiz'?st.rubric.filter(x=>x.title.trim()):[],files:st.files.map(f=>f.id),quiz:st.submit==='quiz'?st.quiz.map(q=>Object.assign({},q,{choices:q.choices?q.choices.map(s=>s.trim()):undefined})):[]};
     if(st.submit==='quiz'){ for(const [i,q] of st.quiz.entries()){ if(q.choices && q.choices.filter(Boolean).length!==q.choices.length){ err.textContent='Question '+(i+1)+' has an empty choice. Type it or remove it.'; return; } } }
     b.disabled=true; b.textContent='Saving…';
     const r=isNew?await call('assignCreate',Object.assign({classId:c.id},payload)):await call('assignUpdate',Object.assign({id:a.id},payload));
@@ -770,6 +941,170 @@ function editorView(page, a, c, kind){
 }
 let qn=0; const qid=()=>'q'+Date.now().toString(36)+(qn++);
 function newQ(type){ const q={id:qid(),type,text:'',points:1}; if(type==='mc'){ q.choices=['','','','']; q.answer=0; } if(type==='multi'){ q.choices=['','','','']; q.answer=[]; } if(type==='tf') q.answer=true; if(type==='short') q.answer=[]; return q; }
+
+/* ---------------- calendar ---------------- */
+let calMonth=null;
+function calItems(){
+  const items=data.assignments.filter(a=>a.due).map(a=>{ const c=course(a.classId); const st=!isTeacher()?studentStatus(a):null;
+    return {date:a.due, title:a.title, href:'#/a/'+a.id, color:c?c.color:'#888', course:c?c.name:'', type:a.type, done:!!(st&&st.c!=='p-late'&&st.t!=='Past due')}; });
+  return items.sort((x,y)=>x.title.localeCompare(y.title));
+}
+function calendarView(page){
+  const today=new Date(); if(!calMonth) calMonth=new Date(today.getFullYear(),today.getMonth(),1);
+  const items=calItems(), byDay={}; items.forEach(i=>(byDay[i.date]=byDay[i.date]||[]).push(i));
+  const nav=d=>{ calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+d,1); render(); };
+  page.append(el('div',{class:'head'},el('h1',{textContent:'Calendar'})));
+  page.append(el('div',{class:'calhead'}, el('h2',{textContent:calMonth.toLocaleDateString(undefined,{month:'long',year:'numeric'})}),
+    el('div',{style:'display:flex;gap:6px'}, el('button',{class:'btn ghost small',type:'button','aria-label':'Previous month',textContent:'←',onclick:()=>nav(-1)}), el('button',{class:'btn ghost small',type:'button',textContent:'Today',onclick:()=>{ calMonth=null; render(); }}), el('button',{class:'btn ghost small',type:'button','aria-label':'Next month',textContent:'→',onclick:()=>nav(1)}))));
+  const grid=el('div',{class:'calgrid'}, ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>el('div',{class:'dow',textContent:d})));
+  const start=new Date(calMonth); start.setDate(1-start.getDay());
+  for(let i=0;i<42;i++){ const d=addDays(start,i), key=ymd(d), list=byDay[key]||[];
+    if(i>=35 && d.getMonth()!==calMonth.getMonth()) break;
+    grid.append(el('div',{class:'day'+(d.getMonth()!==calMonth.getMonth()?' out':'')+(key===ymd(today)?' today':'')}, el('span',{class:'dn',textContent:d.getDate()}),
+      list.slice(0,4).map(it=>el('a',{class:'cev'+(it.done?' done':''),href:it.href,style:'--cc:'+it.color,title:it.title+' · '+it.course,textContent:it.title})),
+      list.length>4?el('span',{class:'fine',textContent:'+'+(list.length-4)+' more'}):null)); }
+  const first=ymd(calMonth), last=ymd(new Date(calMonth.getFullYear(),calMonth.getMonth()+1,0));
+  const month=items.filter(i=>i.date>=first&&i.date<=last).sort((x,y)=>x.date.localeCompare(y.date));
+  const agenda=el('div',{class:'calagenda'}, month.length?month.map(it=>el('a',{class:'row',href:it.href}, el('i',{class:'dot',style:'--cc:'+it.color+';width:12px;height:12px'}), el('span',{class:'tx'},el('b',{textContent:it.title}),el('small',{textContent:it.course+' · '+it.type})), el('span',{class:'rt',textContent:parse(it.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}))):el('div',{class:'empty card'},el('strong',{textContent:'Nothing due this month'})));
+  page.append(grid, agenda, el('p',{class:'fine',textContent:'Every due date from all your courses. Colors match each course.'}));
+}
+
+/* ---------------- notifications ---------------- */
+const seenKey=()=>'seen.'+acct.user.email;
+const lastSeen=()=>local.get(seenKey(), new Date(Date.now()-3*864e5).toISOString());
+function alertEvents(){
+  const ev=[], cn=id=>(course(id)||{}).name||'';
+  if(isTeacher()){
+    data.submissions.filter(s=>s.submittedAt && s.attempt>0).forEach(s=>{ const a=asg(s.assignmentId); if(!a) return; const c=course(a.classId), who=((c&&c.roster.find(x=>x.email===s.email))||{}).name||s.email;
+      ev.push({at:s.submittedAt, icon:a.submit==='quiz'?'quiz':'doc', text:who+(a.submit==='quiz'?' finished ':' turned in ')+a.title, sub:cn(a.classId)+(s.status==='submitted'?' · needs grading':''), href:'#/a/'+a.id}); });
+    (data.topics||[]).forEach(t=>{ if(t.lastAt>t.created) ev.push({at:t.lastAt, icon:'chat', text:'New posts in “'+t.title+'”', sub:cn(t.classId)+' · '+t.postCount+' posts', href:'#/d/'+t.id}); });
+  } else {
+    data.assignments.forEach(a=>ev.push({at:a.created, icon:a.submit==='quiz'?'quiz':'doc', text:'New '+a.type.toLowerCase()+': '+a.title, sub:cn(a.classId)+' · '+dueText(a.due), href:'#/a/'+a.id}));
+    data.submissions.filter(s=>s.score!=null && s.gradedAt).forEach(s=>{ const a=asg(s.assignmentId); if(a) ev.push({at:s.gradedAt, icon:'grades', text:'Graded: '+a.title+' · '+fmtPts(s.score)+(a.points!=null?' / '+fmtPts(a.points):''), sub:s.comment?'Teacher: '+s.comment:cn(a.classId), href:'#/a/'+a.id}); });
+    data.announcements.forEach(n=>ev.push({at:n.created, icon:'mega', text:n.title, sub:cn(n.classId)+' announcement', href:'#/c/'+n.classId}));
+    (data.topics||[]).forEach(t=>{ ev.push({at:t.created, icon:'chat', text:'New discussion: '+t.title, sub:cn(t.classId), href:'#/d/'+t.id}); if(t.lastAt>t.created && t.iPosted) ev.push({at:t.lastAt, icon:'chat', text:'New posts in “'+t.title+'”', sub:cn(t.classId), href:'#/d/'+t.id}); });
+  }
+  return ev.filter(e=>e.at).sort((a,b)=>b.at.localeCompare(a.at)).slice(0,80);
+}
+function newAlertCount(){ if(!data||!acct) return 0; const s=lastSeen(); return alertEvents().filter(e=>e.at>s).length; }
+function alertsView(page){
+  const seen=lastSeen(), ev=alertEvents();
+  page.append(el('div',{class:'head'},el('h1',{textContent:'Alerts'}), data.mailUnread?el('a',{class:'btn ghost small',href:'#/mail',textContent:data.mailUnread+' unread mail'}):null));
+  page.append(ev.length?el('div',{class:'list'}, ev.map(e=>el('a',{class:'alert'+(e.at>seen?' new':''),href:e.href}, el('span',{class:'ic'},svg(ICON[e.icon])), el('span',{class:'tx'},el('b',{textContent:e.text}),el('small',{textContent:e.sub})), el('span',{class:'fine',style:'white-space:nowrap',textContent:mailWhen(e.at)})))):el('div',{class:'empty card'},el('strong',{textContent:'No alerts yet'}),'New assignments, grades, announcements and discussion posts show up here.'));
+  local.set(seenKey(), new Date().toISOString());
+  const b=document.querySelector('.rail a[href="#/alerts"] .badge'); if(b) b.remove();
+}
+
+/* ---------------- modules ---------------- */
+const byPos=(a,b)=>a.position-b.position;
+function itemIsDone(it){
+  if(it.kind==='assignment'){ const a=asg(it.assignmentId); const st=a&&studentStatus(a); return !!(st && st.c!=='p-late' && st.t!=='Past due'); }
+  if(it.kind==='topic'){ const t=topic(it.topicId); return !!(t&&t.iPosted); }
+  return (data.itemDone||[]).includes(it.id);
+}
+let addingTo=null;
+function courseModules(page,c){
+  const mods=(data.modules||[]).filter(m=>m.classId===c.id).sort(byPos);
+  if(isTeacher()){
+    const t=el('input',{type:'text',id:'newMod',maxLength:120,placeholder:'New module (e.g. Unit 1: Cells)','aria-label':'Module name'});
+    const f=el('form',{class:'card',style:'display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px'}, t, el('button',{class:'btn'},svg(ICON.plus),'Add module'));
+    t.style.flex='1'; f.onsubmit=async e=>{ e.preventDefault(); if(!t.value.trim()) return t.focus(); await act('moduleSave',{classId:c.id,title:t.value},'Module added.'); };
+    page.append(f);
+  }
+  if(!mods.length){ page.append(el('div',{class:'empty card'},el('strong',{textContent:'No modules yet'}),isTeacher()?'Modules organize your course into units. Add notes, links, files, assignments and discussions to each one, in order.':'Your teacher hasn’t set up modules yet.')); return; }
+  const wrap=el('div',{class:'stack'}); page.append(wrap);
+  mods.forEach((m,mi)=>{
+    const items=(data.moduleItems||[]).filter(i=>i.moduleId===m.id).sort(byPos), done=items.filter(itemIsDone).length;
+    const hd=el('div',{class:'mhd'}, el('h3',{textContent:m.title}));
+    if(!isTeacher() && items.length) hd.append(el('span',{class:'fine',textContent:done+' / '+items.length+' done'}), el('span',{class:'prog2'},el('i',{style:'width:'+Math.round(100*done/items.length)+'%'})));
+    if(isTeacher()) hd.append(el('button',{class:'iconbtn',type:'button',title:'Move up',textContent:'↑',disabled:mi===0,onclick:()=>act('moduleMove',{id:m.id,dir:-1})}), el('button',{class:'iconbtn',type:'button',title:'Move down',textContent:'↓',disabled:mi===mods.length-1,onclick:()=>act('moduleMove',{id:m.id,dir:1})}),
+      el('button',{class:'iconbtn',type:'button',textContent:'Rename',onclick:()=>{ const v=prompt('Module name',m.title); if(v&&v.trim()) act('moduleSave',{id:m.id,title:v}); }}), confirmBtn('delmod'+m.id,'Delete','Delete “'+m.title+'”? (Assignments stay.)',()=>act('moduleDelete',{id:m.id},'Module deleted.')));
+    const box=el('section',{class:'mod'}, hd);
+    items.forEach((it,ii)=>box.append(itemRow(it,ii,items.length,c)));
+    if(!items.length) box.append(el('div',{class:'mit'},el('span',{class:'muted',style:'font-size:14px',textContent:isTeacher()?'Nothing here yet.':'Nothing here yet.'})));
+    if(isTeacher()) box.append(addingTo===m.id?itemForm(m,c):el('div',{class:'mit'},el('button',{class:'linkbtn',type:'button',textContent:'+ Add to this module',onclick:()=>{ addingTo=m.id; render(); }})));
+    wrap.append(box);
+  });
+}
+function itemRow(it,ii,n,c){
+  const icon={note:'note',link:'link',assignment:'doc',topic:'chat',file:'doc'}[it.kind];
+  const tx=el('span',{class:'tx'}), done=!isTeacher()&&itemIsDone(it);
+  const mark=async v=>{ data.itemDone=v?(data.itemDone||[]).concat(it.id):(data.itemDone||[]).filter(x=>x!==it.id); render(); await call('itemDone',{id:it.id,done:v}); };
+  if(it.kind==='note'){ const d=el('details',{}, el('summary',{style:'cursor:pointer;font-weight:700',textContent:it.title}), el('div',{class:'notebody',textContent:it.body||''})); d.addEventListener('toggle',()=>{ if(d.open&&!isTeacher()&&!done) mark(true); }); tx.append(d, el('small',{textContent:'Page · click to read'})); }
+  else if(it.kind==='link'){ let host=''; try{ host=new URL(it.url).hostname; }catch(e){}
+    tx.append(el('a',{href:it.url,target:'_blank',rel:'noopener noreferrer',style:'font-weight:700',textContent:it.title+' ↗',onclick:()=>{ if(!isTeacher()&&!done) mark(true); }}), el('small',{textContent:'Link · '+host})); }
+  else if(it.kind==='assignment'){ const a=asg(it.assignmentId), st=a&&!isTeacher()?studentStatus(a):null;
+    tx.append(el('a',{href:'#/a/'+it.assignmentId,style:'font-weight:700;color:var(--ink)',textContent:a?a.title:it.title}), el('small',{textContent:a?a.type+' · '+dueText(a.due)+(a.points!=null?' · '+fmtPts(a.points)+' pts':''):''}));
+    if(st) tx.append(el('span',{class:'pill '+st.c,style:'margin-top:4px',textContent:st.t})); }
+  else if(it.kind==='topic'){ const t=topic(it.topicId); tx.append(el('a',{href:'#/d/'+it.topicId,style:'font-weight:700;color:var(--ink)',textContent:t?t.title:it.title}), el('small',{textContent:'Discussion'+(t?' · '+t.postCount+' posts':'')})); }
+  else if(it.kind==='file'){ const f=(it.files||[])[0]; tx.append(el('b',{textContent:it.title}), f?el('div',{style:'margin-top:4px'},el('span',{onclick:()=>{ if(!isTeacher()&&!done) mark(true); }},fileChip(f))):null); }
+  const row=el('div',{class:'mit'}, el('span',{class:'ic'},svg(ICON[icon])), tx);
+  if(!isTeacher()){ const manual=['note','link','file'].includes(it.kind);
+    row.append(el('button',{class:'donebtn'+(done?' on':''),type:'button',title:manual?(done?'Mark not done':'Mark done'):'Done when you finish it','aria-label':done?'Done':'Not done',disabled:!manual,onclick:()=>mark(!done)},svg(ICON.check))); }
+  else row.append(el('button',{class:'iconbtn',type:'button',title:'Move up',textContent:'↑',disabled:ii===0,onclick:()=>act('itemMove',{id:it.id,dir:-1})}), el('button',{class:'iconbtn',type:'button',title:'Move down',textContent:'↓',disabled:ii===n-1,onclick:()=>act('itemMove',{id:it.id,dir:1})}),
+    confirmBtn('delit'+it.id,'Remove','Remove from module?',()=>act('itemDelete',{id:it.id})));
+  return row;
+}
+function itemForm(m,c){
+  let kind='note', file=null;
+  const box=el('div',{class:'mit',style:'display:grid;gap:8px'});
+  const draw=()=>{
+    const ks=el('div',{class:'seg'}, [['note','Page'],['link','Link'],['file','File'],['assignment','Assignment'],['topic','Discussion']].map(([k,l])=>el('button',{type:'button','aria-pressed':String(kind===k),textContent:l,onclick:()=>{ kind=k; draw(); }})));
+    const title=el('input',{type:'text',id:'itTitle',maxLength:140,placeholder:kind==='link'?'Title (e.g. Cell video)':kind==='file'?'Title (optional)':'Title','aria-label':'Title'});
+    const fields=[ks];
+    if(kind==='note') fields.push(title, el('textarea',{id:'itBody',rows:5,maxLength:8000,placeholder:'Write the page: notes, steps, instructions…'}));
+    if(kind==='link') fields.push(title, el('input',{type:'text',id:'itUrl',maxLength:1000,placeholder:'https://…','aria-label':'Link'}));
+    if(kind==='file') fields.push(title, file?fileChip(file):el('div',{},el('button',{class:'btn ghost small',type:'button',onclick:()=>pickAndUpload(c.id,f=>{ file=f; draw(); })},svg(ICON.plus),'Upload a file')));
+    if(kind==='assignment'){ const sel=el('select',{id:'itAsg','aria-label':'Assignment'}, data.assignments.filter(a=>a.classId===c.id).map(a=>el('option',{value:a.id,textContent:a.title}))); fields.push(sel.children.length?sel:el('span',{class:'fine',textContent:'Make an assignment first.'})); }
+    if(kind==='topic'){ const sel=el('select',{id:'itTopic','aria-label':'Discussion'}, (data.topics||[]).filter(t=>t.classId===c.id).map(t=>el('option',{value:t.id,textContent:t.title}))); fields.push(sel.children.length?sel:el('span',{class:'fine',textContent:'Start a discussion first (Discussions tab).'})); }
+    const err=el('div',{class:'err'});
+    const save=async()=>{ const g=id=>{ const x=$(id); return x?x.value:''; };
+      const r=await call('itemSave',{moduleId:m.id,kind,title:g('itTitle'),body:g('itBody'),url:g('itUrl'),assignmentId:g('itAsg'),topicId:g('itTopic'),fileId:file?file.id:''});
+      if(!r.ok) return err.textContent=r.error; addingTo=null; await refresh(); };
+    box.replaceChildren(...fields, err, el('div',{style:'display:flex;gap:8px'}, el('button',{class:'btn small',type:'button',textContent:'Add',onclick:save}), el('button',{class:'btn ghost small',type:'button',textContent:'Cancel',onclick:()=>{ addingTo=null; render(); }})));
+  };
+  draw(); return box;
+}
+
+/* ---------------- discussions ---------------- */
+function courseDiscussions(page,c){
+  if(isTeacher()){
+    const t=el('input',{type:'text',id:'tpTitle',maxLength:140,placeholder:'Discussion question (e.g. Is Pluto a planet?)','aria-label':'Title'}), b=el('textarea',{id:'tpBody',rows:3,maxLength:8000,placeholder:'Details or instructions (optional)'}), mp=el('input',{type:'checkbox',id:'tpMust'});
+    const f=el('form',{class:'card form',style:'margin-bottom:16px'}, el('h2',{class:'sec',style:'margin:0',textContent:'Start a discussion'}), t, b, el('label',{class:'toggle'},mp,'Students must post before they can see classmates’ answers'), el('div',{},el('button',{class:'btn'},svg(ICON.chat),'Post discussion')));
+    f.onsubmit=async e=>{ e.preventDefault(); if(!t.value.trim()) return t.focus(); const r=await act('topicSave',{classId:c.id,title:t.value,body:b.value,mustPost:mp.checked},'Discussion posted.'); if(r) location.hash='#/d/'+r.id; };
+    page.append(f);
+  }
+  const list=(data.topics||[]).filter(t=>t.classId===c.id).sort((a,b)=>b.lastAt.localeCompare(a.lastAt));
+  if(!list.length){ page.append(el('div',{class:'empty card'},el('strong',{textContent:'No discussions yet'}),isTeacher()?'Ask a question and let the class talk it through.':'When your teacher starts a discussion, it shows up here.')); return; }
+  page.append(el('div',{class:'list'}, list.map(t=>el('a',{class:'row',href:'#/d/'+t.id}, el('span',{class:'ic'},svg(ICON.chat)), el('span',{class:'tx'},el('b',{textContent:t.title}),el('small',{textContent:t.postCount+' post'+(t.postCount===1?'':'s')+' · last activity '+mailWhen(t.lastAt)})),
+    el('span',{class:'rt'}, t.mustPost&&!isTeacher()&&!t.iPosted?el('span',{class:'pill p-soon',textContent:'Post to see others'}):t.iPosted?el('span',{class:'pill p-ok',textContent:'You posted'}):null)))));
+}
+function topicView(page,t){
+  const c=course(t.classId);
+  page.append(el('div',{class:'crumbs'}, el('a',{href:'#/c/'+c.id+'/discussions',textContent:c.name}), ' / Discussions'));
+  page.append(el('div',{class:'head'}, el('h1',{textContent:t.title}), isTeacher()?el('div',{style:'display:flex;gap:8px'}, confirmBtn('deltopic','Delete','Delete this discussion and all posts?',async()=>{ const r=await act('topicDelete',{id:t.id}); if(r) location.hash='#/c/'+c.id+'/discussions'; })):null));
+  if(t.body) page.append(el('section',{class:'card',style:'margin-bottom:16px'}, el('div',{class:'details',textContent:t.body})));
+  const box=el('div',{class:'stack',style:'gap:10px'}), here=location.hash;
+  const composer=(parent,onDone)=>{ const ta=el('textarea',{rows:parent?2:4,maxLength:5000,placeholder:parent?'Write a reply…':'Share your answer…','aria-label':parent?'Reply':'Your post'}), go=el('button',{class:'btn small',type:'button',textContent:parent?'Reply':'Post'});
+    go.onclick=async()=>{ if(!ta.value.trim()) return ta.focus(); go.disabled=true; const r=await call('postAdd',{topicId:t.id,parent,body:ta.value}); go.disabled=false; if(!r.ok) return toast(r.error); ta.value=''; onDone(); };
+    return el('div',{style:'display:grid;gap:6px'}, ta, el('div',{},go)); };
+  const load=async()=>{ const r=await call('topicPosts',{id:t.id}); if(location.hash!==here) return; if(!r.ok){ box.replaceChildren(el('p',{class:'err',textContent:r.error})); return; }
+    const reload=()=>{ load(); refresh(); };
+    const postEl=p=>{ const replies=r.posts.filter(x=>x.parent===p.id), rbox=el('div');
+      const node=el('article',{class:'post'}, avatar(p.author,p.authorAddr,34), el('div',{},
+        el('div',{class:'ph'}, el('b',{textContent:p.author}), p.isTeacher?el('span',{class:'pill p-acc',textContent:'Teacher'}):null, el('span',{textContent:when(p.created)})),
+        el('div',{class:'pb',textContent:p.body}),
+        el('div',{style:'display:flex;gap:12px'}, !p.parent?el('button',{class:'linkbtn',type:'button',textContent:'Reply',onclick:()=>{ rbox.replaceChildren(composer(p.id,reload)); rbox.querySelector('textarea').focus(); }}):null,
+          p.mine||isTeacher()?el('button',{class:'linkbtn',type:'button',style:'color:var(--muted)',textContent:'Delete',onclick:async()=>{ if(!confirm('Delete this post'+(replies.length?' and its replies':'')+'?')) return; const x=await call('postDelete',{id:p.id}); if(!x.ok) return toast(x.error); reload(); }}):null),
+        rbox, replies.length?el('div',{class:'replies'}, replies.map(postEl)):null));
+      return node; };
+    const tops=r.posts.filter(p=>!p.parent);
+    box.replaceChildren(el('section',{class:'card'}, el('h2',{class:'sec',textContent:r.locked?'Post your answer to see your classmates’':'Add to the discussion'}), composer('',reload)),
+      r.locked?el('div',{class:'empty card'},el('strong',{textContent:'🔒 Answers are hidden'}),'Your teacher wants everyone to answer on their own first.'):
+      tops.length?el('div',{class:'stack',style:'gap:10px'}, el('h2',{class:'sec',style:'margin:6px 0 0',textContent:r.posts.length+' post'+(r.posts.length===1?'':'s')}), tops.map(postEl)):el('div',{class:'empty card'},el('strong',{textContent:'No posts yet'}),'Be the first to answer.'));
+  };
+  box.append(el('div',{class:'empty card'},el('strong',{textContent:'Loading posts…'}))); page.append(box); load();
+}
 
 /* ---------------- student: all grades ---------------- */
 function allGradesView(page){
@@ -812,7 +1147,7 @@ function folderView(main, folder){
     main.append(el('div',{class:'mlist'}, list.map(m=>{
       const star=el('button',{class:'starbtn'+(m.starred?' on':''),type:'button','aria-label':m.starred?'Unstar':'Star',onclick:async e=>{ e.preventDefault(); e.stopPropagation(); m.starred=!m.starred; star.classList.toggle('on',m.starred); await call('mailAction',{ids:[m.id],op:m.starred?'star':'unstar'}); mailCache={}; }},svg(ICON.star));
       const who = m.folder==='sent' ? 'To: '+m.to.map(a=>a.split('@')[0]).join(', ') : m.fromName;
-      return el('a',{class:'mrow'+(m.read?'':' unread'),href:'#/mail/m/'+m.id}, star, el('span',{class:'who',textContent:who}),
+      return el('a',{class:'mrow'+(m.read?'':' unread'),href:'#/mail/m/'+m.id}, star, el('span',{class:'who',style:'display:flex;gap:8px;align-items:center'}, m.folder==='sent'?null:avatar(m.fromName,m.fromAddr,24), el('span',{style:'overflow:hidden;text-overflow:ellipsis',textContent:who})),
         el('span',{class:'sub'}, m.external?el('span',{class:'pill p-soon',style:'margin-right:6px;font-weight:700',textContent:'Outside'}):null, m.subject, el('span',{textContent:' — '+m.snippet})),
         el('span',{class:'when',textContent:mailWhen(m.at)})); })));
   };
@@ -835,7 +1170,7 @@ function messageView(main, id){
       m.folder==='trash'? confirmBtn('delmsg','Delete forever','Delete this forever?',go('delete','Deleted.')) : el('button',{class:'btn ghost small',type:'button',onclick:go('unread',null),textContent:'Mark unread'}));
     main.replaceChildren(el('h2',{style:'font-size:22px;margin:0 0 10px;overflow-wrap:anywhere',textContent:m.subject}), tools,
       el('div',{class:'stack',style:'gap:10px'}, res.thread.map(x=>el('article',{class:'msg'},
-        el('div',{class:'mh'}, el('span',{}, el('b',{textContent:x.fromName}), ' ', el('span',{class:'addr',textContent:'<'+x.fromAddr+'>'}), x.external?el('span',{class:'pill p-soon',style:'margin-left:6px',textContent:'Outside'}):null), el('span',{class:'addr',textContent:when(x.at)})),
+        el('div',{class:'mh'}, el('span',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap'}, avatar(x.fromName,x.fromAddr,30), el('b',{textContent:x.fromName}), ' ', el('span',{class:'addr',textContent:'<'+x.fromAddr+'>'}), x.external?el('span',{class:'pill p-soon',style:'margin-left:6px',textContent:'Outside'}):null), el('span',{class:'addr',textContent:when(x.at)})),
         el('div',{class:'addr',textContent:'To: '+x.to.join(', ')}), el('div',{class:'mb',textContent:x.body})))));
     window._lastThread=res;
   });
@@ -907,8 +1242,29 @@ function accountView(page){
   delForm.onsubmit=async e=>{ e.preventDefault(); const r=await call('deleteAccount',{pw:await pwHash(acct.user.email,pw.value)}); if(!r.ok) return err.textContent=r.error; signOut(); toast('Your account was deleted.'); };
   page.append(el('div',{class:'card',style:'max-width:560px;display:grid;gap:12px'}, el('div',{}, el('b',{style:'font-size:18px',textContent:acct.user.name}), el('div',{class:'muted',textContent:acct.user.email}), el('span',{class:'pill p-acc',style:'margin-top:6px',textContent:isTeacher()?'Teacher':'Student'})),
     el('p',{class:'fine',style:'margin:0',textContent:'Your account also works on Homework HQ, the planner. Same email and password.'}),
+    el('div',{style:'display:flex;gap:14px;align-items:center;flex-wrap:wrap'}, avatar(acct.user.name,acct.user.email,72),
+      el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'}, el('button',{class:'btn ghost small',type:'button',textContent:'Change picture',onclick:pickAvatar}),
+        avatarMap.byEmail[acct.user.email]?el('button',{class:'btn ghost small',type:'button',textContent:'Remove picture',onclick:async()=>{ await call('setAvatar',{data:''}); await loadAvatars(); delete avatarMap.byEmail[acct.user.email]; render(); }}):null)),
+    el('div',{style:'display:grid;gap:6px'}, el('b',{textContent:'Theme'}), el('div',{class:'seg'}, [['system','Match device'],['light','Light'],['dark','Dark']].map(([k,l])=>el('button',{type:'button','aria-pressed':String(local.get('theme','system')===k),textContent:l,onclick:()=>{ local.set('theme',k); applyTheme(); render(); }})))),
+    installBox(),
     el('div',{style:'display:flex;gap:8px;flex-wrap:wrap'}, el('button',{class:'btn ghost',type:'button',textContent:'Sign out',onclick:async()=>{ await call('logout'); signOut(); }}), el('button',{class:'btn ghost',type:'button',textContent:'Delete account…',onclick:()=>{ delForm.hidden=false; }})), delForm));
 }
+async function pickAvatar(){
+  const inp=el('input',{type:'file',accept:'image/*'}); inp.onchange=async()=>{ const file=inp.files[0]; if(!file) return;
+    const img=new Image(); img.src=URL.createObjectURL(file); await img.decode().catch(()=>{}); if(!img.width) return toast('That picture didn’t open. Try a JPG or PNG.');
+    let size=160, q=.85, out='';
+    for(let i=0;i<6;i++){ const cv=document.createElement('canvas'); cv.width=cv.height=size; const g=cv.getContext('2d'), s=Math.min(img.width,img.height);
+      g.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,size,size); out=cv.toDataURL('image/jpeg',q); if(out.length<28000) break; size=Math.round(size*.8); q-=.1; }
+    const r=await call('setAvatar',{data:out}); if(!r.ok) return toast(r.error); avatarMap.byEmail[acct.user.email]=out; toast('Picture saved.'); render(); loadAvatars(); };
+  inp.click(); }
+let installEvt=null; addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); installEvt=e; if(route().name==='account') render(); });
+function installBox(){
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(standalone) return el('div',{class:'fine',textContent:'✓ You’re using the Lumen app.'});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  return el('div',{style:'display:grid;gap:6px'}, el('b',{textContent:'Get the Lumen app'}),
+    installEvt?el('div',{},el('button',{class:'btn lamp small',type:'button',textContent:'Install Lumen',onclick:async()=>{ installEvt.prompt(); await installEvt.userChoice; installEvt=null; render(); }})):
+    el('span',{class:'fine',textContent:ios?'On iPhone or iPad: tap the Share button in Safari, then “Add to Home Screen”.':'On a phone: open your browser menu and tap “Install app” or “Add to Home screen”. On a computer: click the install icon in the address bar.'})); }
 function signOut(){ acct=null; data=null; local.set('account'); try{ localStorage.removeItem('hwhq.account'); }catch(e){} location.hash='#/'; render(); }
 
 /* ---------------- sign in / sign up ---------------- */
@@ -955,6 +1311,7 @@ function authView(){
 /* ================= start ================= */
 if(LOCAL && qs.get('token')) acct={token:qs.get('token'),user:{name:'',email:'',role:qs.get('role')||'student'}};   // test hook, only on this computer
 render();
+if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
