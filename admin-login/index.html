@@ -33,7 +33,8 @@ a{color:var(--accent)}
 :focus-visible{outline:2px solid var(--lamp);outline-offset:2px}
 h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
 h1{font-size:26px;font-weight:800} h2{font-size:17px;font-weight:700}
-input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],select{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
+textarea{resize:vertical;min-height:90px}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=search],input[type=time],select,textarea{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0;width:100%}
 label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
 .btn{border:0;border-radius:10px;padding:9px 16px;font-weight:700;background:var(--accent);color:var(--accent-ink);white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
 .btn:hover:not(:disabled){filter:brightness(1.08)}
@@ -60,6 +61,7 @@ label.f{display:grid;gap:4px;font-size:13px;font-weight:600;color:var(--muted)}
 .nav a[aria-current=page]{color:#fff;border-bottom-color:var(--lamp)}
 .who{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--rail-dim)}
 .who button{background:transparent;border:1px solid rgba(255,255,255,.2);color:var(--rail-ink);border-radius:8px;padding:5px 10px;font-weight:600;font-size:13px}
+@media (max-width:1000px){.who span{display:none}}
 @media (max-width:760px){.topin{gap:0}.brand{padding:12px 0}.who{margin-left:auto}.nav{order:3;flex-basis:100%;margin:0 -4px}.nav a{padding:10px 10px 9px}}
 main{max-width:1180px;margin:0 auto;padding:26px max(16px,env(safe-area-inset-right)) 70px max(16px,env(safe-area-inset-left))}
 .head{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
@@ -119,6 +121,29 @@ tr:last-child td{border-bottom:0}
 .signin{min-height:100vh;display:grid;place-items:center;padding:24px 16px;background:radial-gradient(ellipse at 50% 0%,#2e2a75 0%,var(--rail) 60%)}
 .signin .card{width:100%;max-width:400px;padding:26px}
 .signin h1{font-size:22px;margin:14px 0 4px}
+/* school settings */
+.cols.school{grid-template-columns:minmax(0,1fr) 480px}
+@media (max-width:980px){.cols.school{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:520px){.prow{grid-template-columns:1fr 1fr auto}.prow>:first-child{grid-column:1/-1}}
+.switches{display:grid;gap:8px}
+.switches label{display:flex;gap:10px;align-items:center;font-weight:600;font-size:14px}
+.switches small{display:block;font-weight:400;color:var(--muted);font-size:12.5px}
+.prow{display:grid;grid-template-columns:minmax(90px,1fr) 124px 124px auto;gap:6px;align-items:center}
+.prow input{padding:7px 8px}
+.iconbtn{border:1px solid var(--line);background:transparent;border-radius:8px;padding:6px 9px;font-weight:700;color:var(--muted)}
+/* report cards */
+.rc{background:#fff;color:#1b1930;border:1px solid var(--line);border-radius:var(--r);padding:28px;margin-bottom:18px;break-inside:avoid}
+.rc .rch{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:3px solid #17153a;padding-bottom:12px;margin-bottom:14px}
+.rc .rch h2{font-size:22px;color:#17153a}
+.rc .rch .sc{font-family:var(--display);font-weight:800;font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:#b56a00}
+.rc table th,.rc table td{border-bottom:1px solid #e4e2ef;color:#1b1930}
+.rc th{color:#666384}
+.rc .sum{display:flex;gap:24px;flex-wrap:wrap;margin-top:14px;font-size:14px}
+.rc .sum b{font-family:var(--display);font-size:20px;display:block}
+.rc .sign{display:flex;gap:40px;margin-top:26px;font-size:12px;color:#666384;flex-wrap:wrap}
+.rc .sign span{border-top:1px solid #999;padding-top:4px;min-width:200px}
+.badge{display:inline-block;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:800;background:#fff3d9;color:#8a5200;margin-left:8px;vertical-align:middle}
+@media print{body{background:#fff}.rc{border:0;border-radius:0;padding:0;margin:0;page-break-after:always}.rc:last-child{page-break-after:auto}}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:10px;font-weight:600;z-index:50;max-width:calc(100vw - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 @media print{.top,.noprint{display:none!important}main{padding:0}}
 </style>
@@ -192,7 +217,7 @@ let dayCache={}, dayDate=ymd(new Date()), studentCache={};
 function render(){
   const root=$('root');
   if(!acct){ root.replaceChildren(signInView()); return; }
-  const r=route(), tabs=[['today','Today'],['students','Students'],['classes','Teachers & classes'],['accounts','Accounts']];
+  const r=route(), tabs=[['today','Today'],['students','Students'],['classes','Teachers & classes'],['accounts','Accounts'],['school','School'],['reports','Report cards']];
   const main=el('main',{});
   root.replaceChildren(el('header',{class:'top'}, el('div',{class:'topin'},
     el('a',{class:'brand',href:'#/today'}, el('img',{src:'../icon-192.png',alt:'',width:30,height:30,style:'border-radius:8px'}), 'Lumen', el('small',{textContent:'Admin'})),
@@ -200,7 +225,7 @@ function render(){
     el('div',{class:'who'}, el('span',{textContent:acct.user.name}), el('button',{type:'button',textContent:'Sign out',onclick:async()=>{ await call('logout'); signOutLocal(); }})))), main);
   if(!school){ main.append(el('div',{class:'empty card'},el('strong',{textContent:'Loading your school…'}))); loadSchool(); return; }
   document.title='Lumen Admin';
-  ({today:todayView, students:studentsView, classes:classesView, accounts:accountsView}[r.name]||todayView)(main, r);
+  ({today:todayView, students:studentsView, classes:classesView, accounts:accountsView, school:schoolView, reports:reportsView}[r.name]||todayView)(main, r);
 }
 
 /* ---------- sign in ---------- */
@@ -407,6 +432,100 @@ function createForm(){
     if(!r.ok) return err.textContent=r.error;
     made={name:nm.value.trim(),email,pw:pw.value}; studentCache={}; await loadSchool(); scrollTo(0,0); };
   wrap.append(f); return wrap;
+}
+
+/* ---------- School: name, apps, announcements, calendar, bell schedule ---------- */
+const APPS=[['calendar','Calendar','Due dates, school days off and events'],['grades','Grades','Students see their grades in every class'],['mail','Lumen Mail','Email inside Lumen'],['planner','Planner','Homework HQ to-do planner'],['bells','Bell schedule','“What period is it” clock on the home screen']];
+const EVKIND={noschool:['No school','p-dim'],early:['Early out','p-soon'],event:['Event','p-acc']};
+let bellTab='regular', bellDraft=null, showPastEvents=false;
+const sd = d => parse(d).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+function schoolView(main){
+  const S=school.school;
+  main.append(el('div',{class:'head'}, el('div',{}, el('h1',{textContent:S.name||'Your school'}), el('p',{textContent:'Things everyone in your school sees in Lumen.'}))));
+  const left=el('div',{class:'stack'}), right=el('div',{class:'stack'}); main.append(el('div',{class:'cols school'},left,right));
+  const save=async(body,msg)=>{ const r=await call('adminSchoolSave',body); if(!r.ok) return toast(r.error); school.school=r.school; toast(msg); render(); };
+  // announcements
+  const nt=el('input',{type:'text',maxLength:140,placeholder:'Title (e.g. Snow day tomorrow)','aria-label':'Title'}), nb=el('textarea',{maxLength:4000,placeholder:'Details (optional)','aria-label':'Details'}), push=el('input',{type:'checkbox',checked:true}), pb=el('button',{class:'btn lamp',textContent:'Post to everyone'});
+  const nf=el('form',{class:'card form'}, el('h2',{textContent:'School announcement'}), nt, nb, el('label',{style:'display:flex;gap:8px;align-items:center;font-size:14px'},push,'Also send a phone notification'), el('div',{},pb),
+    el('p',{class:'fine',style:'margin:0',textContent:'Shows at the top of every student’s and teacher’s Lumen home screen until they close it.'}));
+  nf.onsubmit=async e=>{ e.preventDefault(); if(!nt.value.trim()) return nt.focus(); pb.disabled=true; const r=await call('adminNewsPost',{title:nt.value,body:nb.value,notify:push.checked}); pb.disabled=false; if(!r.ok) return toast(r.error); toast('Posted.'); await loadSchool(); };
+  left.append(nf);
+  if(S.news.length) left.append(el('section',{}, el('h3',{class:'ghead',textContent:'Posted'}), el('div',{class:'list'}, S.news.slice(0,20).map(n=>el('div',{class:'row'}, el('span',{class:'tx'}, el('b',{textContent:n.title}), el('small',{textContent:new Date(n.created).toLocaleString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(n.body?' · '+n.body.slice(0,90):'')})),
+    el('button',{class:'btn ghost small',type:'button',textContent:'Delete',onclick:async()=>{ if(!confirm('Delete “'+n.title+'” for everyone?')) return; const r=await call('adminNewsDelete',{id:n.id}); if(!r.ok) return toast(r.error); toast('Deleted.'); await loadSchool(); }}))))));
+  // calendar
+  const et=el('input',{type:'text',maxLength:100,placeholder:'Winter break','aria-label':'Name'}), ek=el('select',{'aria-label':'Type'}, Object.entries(EVKIND).map(([k,[l]])=>el('option',{value:k,textContent:l}))), ed=el('input',{type:'date','aria-label':'Start date'}), ee=el('input',{type:'date','aria-label':'End date'}), en=el('input',{type:'text',maxLength:300,placeholder:'Note (optional, e.g. Out at 12:30)','aria-label':'Note'});
+  const ef=el('form',{class:'card form'}, el('h2',{textContent:'School calendar'}), el('div',{class:'two'}, el('label',{class:'f'},'Name',et), el('label',{class:'f'},'Type',ek)), el('div',{class:'two'}, el('label',{class:'f'},'Date',ed), el('label',{class:'f'},'Last day (for breaks)',ee)), en,
+    el('div',{},el('button',{class:'btn',textContent:'Add to calendar'})), el('p',{class:'fine',style:'margin:0',textContent:'No-school days show striped on everyone’s calendar. Early-out days switch the bell clock to the early-out schedule.'}));
+  ef.onsubmit=async e=>{ e.preventDefault(); if(!et.value.trim()) return et.focus(); if(!ed.value) return ed.focus(); const r=await call('adminEventSave',{title:et.value,kind:ek.value,date:ed.value,end:ee.value||ed.value,note:en.value}); if(!r.ok) return toast(r.error); toast('Added.'); await loadSchool(); };
+  left.append(ef);
+  const today=ymd(new Date()), evs=S.events.slice().sort((a,b)=>a.date.localeCompare(b.date)), up=evs.filter(e=>e.end>=today), past=evs.filter(e=>e.end<today).reverse();
+  const evRow=e=>el('div',{class:'row'}, el('span',{class:'tx'}, el('b',{textContent:e.title}), el('small',{textContent:sd(e.date)+(e.end!==e.date?' – '+sd(e.end):'')+(e.note?' · '+e.note:'')})), el('span',{class:'pill '+EVKIND[e.kind][1],textContent:EVKIND[e.kind][0]}),
+    el('button',{class:'btn ghost small',type:'button',textContent:'Delete',onclick:async()=>{ const r=await call('adminEventDelete',{id:e.id}); if(!r.ok) return toast(r.error); toast('Deleted.'); await loadSchool(); }}));
+  left.append(el('section',{}, el('h3',{class:'ghead'},'Coming up',el('span',{class:'pill p-dim',textContent:up.length})), up.length?el('div',{class:'list'},up.map(evRow)):el('div',{class:'card fine',textContent:'Nothing on the school calendar yet.'}),
+    past.length?el('button',{class:'linkbtn',type:'button',style:'margin-top:8px',textContent:showPastEvents?'Hide past':'Show past ('+past.length+')',onclick:()=>{ showPastEvents=!showPastEvents; render(); }}):null, showPastEvents&&past.length?el('div',{class:'list',style:'margin-top:8px'},past.map(evRow)):null));
+  // name + apps
+  const nm=el('input',{type:'text',value:S.name,maxLength:60,placeholder:'Maple Ridge Middle School','aria-label':'School name'});
+  const sw=el('div',{class:'switches'}, APPS.map(([k,l,d])=>el('label',{}, el('input',{type:'checkbox',value:k,checked:S.apps.includes(k)}), el('span',{}, l, el('small',{textContent:d})))));
+  const sf=el('form',{class:'card form'}, el('h2',{textContent:'School name & apps'}), el('label',{class:'f'},'School name',nm), el('div',{class:'f'}, el('span',{class:'fine',style:'font-weight:600',textContent:'Apps turned on for everyone'}), sw), el('div',{},el('button',{class:'btn',textContent:'Save'})));
+  sf.onsubmit=e=>{ e.preventDefault(); save({name:nm.value,apps:[...sw.querySelectorAll('input:checked')].map(x=>x.value)},'Saved. Everyone sees it next time Lumen refreshes.'); };
+  right.append(sf);
+  // bell schedule
+  if(!bellDraft) bellDraft=JSON.parse(JSON.stringify({regular:S.bell.regular||[],early:S.bell.early||[]}));
+  const ps=bellDraft[bellTab];
+  const rows=el('div',{style:'display:grid;gap:6px'}, ps.length?el('div',{class:'prow fine',style:'font-weight:700'},el('span',{textContent:'Name'}),el('span',{textContent:'Starts'}),el('span',{textContent:'Ends'}),el('span',{})):null,
+    ps.map((p,i)=>el('div',{class:'prow'}, el('input',{type:'text',value:p.name,maxLength:30,'aria-label':'Period name',oninput:e=>p.name=e.target.value}), el('input',{type:'time',value:p.start,'aria-label':'Start time',oninput:e=>p.start=e.target.value}), el('input',{type:'time',value:p.end,'aria-label':'End time',oninput:e=>p.end=e.target.value}),
+      el('button',{class:'iconbtn',type:'button','aria-label':'Remove '+p.name,textContent:'✕',onclick:()=>{ ps.splice(i,1); render(); }}))));
+  const addP=()=>{ const last=ps[ps.length-1], add=(t,m)=>{ const x=(Number(t.slice(0,2))*60+Number(t.slice(3))+m); return pad(Math.floor(x/60)%24)+':'+pad(x%60); };
+    ps.push(last&&last.end?{name:(ps.length+1)+(['st','nd','rd'][ps.length]||'th')+' period',start:add(last.end,5),end:add(last.end,55)}:{name:'1st period',start:'08:00',end:'08:50'}); render(); };
+  const bf=el('form',{class:'card form'}, el('h2',{textContent:'Bell schedule'}),
+    el('div',{class:'seg',role:'group','aria-label':'Schedule'}, [['regular','Regular day'],['early','Early-out day']].map(([k,l])=>el('button',{type:'button','aria-pressed':String(bellTab===k),textContent:l,onclick:()=>{ bellTab=k; render(); }}))),
+    rows, el('div',{class:'bar'}, el('button',{class:'btn ghost small',type:'button',textContent:'+ Add period',onclick:addP}),
+      bellTab==='early'&&bellDraft.regular.length?el('button',{class:'btn ghost small',type:'button',textContent:'Copy names from regular',onclick:()=>{ bellDraft.early=bellDraft.regular.map(p=>Object.assign({},p)); render(); }}):null),
+    el('div',{},el('button',{class:'btn',textContent:'Save bell schedule'})), el('p',{class:'fine',style:'margin:0',textContent:'Include lunch and passing periods if you want them on the clock. Times are in your school’s local time.'}));
+  bf.onsubmit=async e=>{ e.preventDefault(); const r=await call('adminSchoolSave',{bell:bellDraft}); if(!r.ok) return toast(r.error); const dropped=bellDraft.regular.length+bellDraft.early.length-r.school.bell.regular.length-r.school.bell.early.length; school.school=r.school; bellDraft=null; toast(dropped?'Saved. '+dropped+' period'+(dropped===1?' was':'s were')+' skipped (check the name and that it ends after it starts).':'Bell schedule saved.'); render(); };
+  right.append(bf);
+}
+
+/* ---------- Report cards ---------- */
+const GPA={'A':4,'A-':3.7,'B+':3.3,'B':3,'B-':2.7,'C+':2.3,'C':2,'C-':1.7,'D':1,'F':0};
+let rcOpts=null, rcData=null;
+function reportsView(main){
+  const now=new Date(), yStart=ymd(new Date(now.getMonth()>=7?now.getFullYear():now.getFullYear()-1,7,1));
+  rcOpts=rcOpts||{title:'Report Card',from:yStart,to:ymd(now),who:'all',classId:'',email:''};
+  const o=rcOpts, title=el('input',{type:'text',value:o.title,maxLength:60,'aria-label':'Title'}), f1=el('input',{type:'date',value:o.from}), f2=el('input',{type:'date',value:o.to});
+  const who=el('select',{'aria-label':'Who'}, el('option',{value:'all',textContent:'Every student'}), el('option',{value:'class',textContent:'One class'}), el('option',{value:'one',textContent:'One student'})); who.value=o.who;
+  const cls=el('select',{'aria-label':'Class',hidden:o.who!=='class'}, school.classes.slice().sort((a,b)=>a.name.localeCompare(b.name)).map(c=>el('option',{value:c.id,textContent:classLabel(c)+' – '+nameOf(c.teacher)}))); if(o.classId) cls.value=o.classId;
+  const stu=el('select',{'aria-label':'Student',hidden:o.who!=='one'}, allStudents().filter(s=>s.verified).map(s=>el('option',{value:s.email,textContent:s.name+' ('+s.email+')'}))); if(o.email) stu.value=o.email;
+  who.onchange=()=>{ cls.hidden=who.value!=='class'; stu.hidden=who.value!=='one'; };
+  const go=el('button',{class:'btn lamp',textContent:'Make report cards'});
+  const f=el('form',{class:'card form noprint',style:'margin-bottom:18px'}, el('div',{class:'two'}, el('label',{class:'f'},'Title',title), el('label',{class:'f'},'For',el('div',{style:'display:grid;gap:6px'},who,cls,stu))),
+    el('div',{class:'two'}, el('label',{class:'f'},'Grading period starts',f1), el('label',{class:'f'},'Ends',f2)), el('div',{class:'bar'},go, rcData?el('button',{class:'btn',type:'button',textContent:'🖨 Print all ('+rcData.cards.length+')',onclick:()=>print()}):null),
+    el('p',{class:'fine',style:'margin:0',textContent:'Grades count work due in these dates. Attendance counts days in these dates. Missing work counts as 0.'}));
+  f.onsubmit=async e=>{ e.preventDefault(); Object.assign(o,{title:title.value||'Report Card',from:f1.value,to:f2.value,who:who.value,classId:cls.value,email:stu.value});
+    go.disabled=true; go.textContent='Making them…'; const r=await call('adminReportCards',{from:o.from,to:o.to,classId:o.who==='class'?o.classId:'',emails:o.who==='one'?[o.email]:null}); go.disabled=false; go.textContent='Make report cards';
+    if(!r.ok) return toast(r.error); rcData=r; render(); };
+  main.append(el('div',{class:'head noprint'}, el('div',{}, el('h1',{textContent:'Report cards'}), el('p',{textContent:'Printable report cards with every class’s grade and attendance.'}))), f);
+  if(!rcData) return;
+  const cards=rcData.cards.map(c=>{ const rows=c.classes.map(k=>Object.assign({},k,{L:k.grade.pct==null?null:letter(k.grade.pct)})), graded=rows.filter(k=>k.L);
+    const gpa=graded.length?Math.round(100*graded.reduce((n,k)=>n+GPA[k.L],0)/graded.length)/100:null, att=totals(rows.flatMap(k=>[].concat(Array(k.present).fill({status:'present'}),Array(k.late).fill({status:'late'}),Array(k.absent).fill({status:'absent'}),Array(k.excused).fill({status:'excused'})))), missing=rows.reduce((n,k)=>n+k.grade.missing,0);
+    const honor=gpa!=null&&gpa>=3.5&&graded.every(k=>k.grade.pct>=80), watch=graded.some(k=>k.grade.pct<70)||missing>=3||(att.pct!=null&&att.pct<90);
+    return Object.assign({},c,{rows,gpa,att,missing,honor,watch}); });
+  const honor=cards.filter(c=>c.honor), watch=cards.filter(c=>c.watch);
+  const jump=c=>el('a',{href:'#rc-'+encodeURIComponent(c.email),onclick:e=>{ e.preventDefault(); const t=document.getElementById('rc-'+c.email); if(t) t.scrollIntoView({behavior:'smooth'}); },textContent:c.name});
+  main.append(el('div',{class:'cols noprint',style:'margin-bottom:18px;grid-template-columns:1fr 1fr'},
+    el('section',{class:'card'}, el('h2',{style:'margin-bottom:6px'},'⭐ Honor roll ',el('span',{class:'pill p-ok',textContent:honor.length})), el('p',{class:'fine',style:'margin:0 0 8px',textContent:'GPA 3.5 or higher and no class below 80%.'}), honor.length?el('div',{class:'chips'},honor.map(c=>el('span',{class:'pill p-ok'},jump(c)))):el('span',{class:'fine',textContent:'Nobody yet.'})),
+    el('section',{class:'card'}, el('h2',{style:'margin-bottom:6px'},'⚠️ Watch list ',el('span',{class:'pill p-late',textContent:watch.length})), el('p',{class:'fine',style:'margin:0 0 8px',textContent:'A class below 70%, 3+ missing assignments, or attendance under 90%.'}), watch.length?el('div',{class:'chips'},watch.map(c=>el('span',{class:'pill p-late'},jump(c)))):el('span',{class:'fine',textContent:'Nobody. 🎉'}))));
+  if(!cards.length) return main.append(el('div',{class:'empty card'},el('strong',{textContent:'No students found'})));
+  const dr=sd(rcData.from)+' – '+sd(rcData.to);
+  main.append(...cards.map(c=>el('article',{class:'rc',id:'rc-'+c.email},
+    el('div',{class:'rch'}, el('div',{}, el('div',{class:'sc',textContent:rcData.school||'Lumen'}), el('h2',{},c.name, c.honor?el('span',{class:'badge',textContent:'⭐ Honor roll'}):null), el('div',{class:'fine',textContent:c.email})),
+      el('div',{style:'text-align:right'}, el('b',{style:'font-family:var(--display);font-size:16px',textContent:rcOpts.title}), el('div',{class:'fine',textContent:dr}))),
+    c.rows.length?el('div',{class:'tscroll'}, el('table',{}, el('thead',{},el('tr',{}, el('th',{textContent:'Class'}), el('th',{textContent:'Teacher'}), el('th',{class:'n',textContent:'Grade'}), el('th',{class:'n',textContent:'Letter'}), el('th',{class:'n',textContent:'Missing'}), el('th',{class:'n',textContent:'Absent'}), el('th',{class:'n',textContent:'Late'}))),
+      el('tbody',{}, c.rows.map(k=>el('tr',{}, el('td',{}, el('b',{textContent:k.name}), k.period?el('span',{class:'fine',textContent:' · '+k.period}):null), el('td',{textContent:k.teacher}),
+        el('td',{class:'n',textContent:k.grade.pct==null?'–':k.grade.pct+'%'}), el('td',{class:'n'},el('b',{textContent:k.L||'–'})), el('td',{class:'n',textContent:k.grade.missing}), el('td',{class:'n',textContent:k.absent}), el('td',{class:'n',textContent:k.late}))))))
+      :el('p',{class:'fine',textContent:'Not enrolled in any classes.'}),
+    el('div',{class:'sum'}, el('div',{}, el('b',{textContent:c.gpa==null?'–':c.gpa.toFixed(2)}), 'GPA (4.0 scale)'), el('div',{}, el('b',{textContent:c.att.pct==null?'–':c.att.pct+'%'}), 'Attendance'), el('div',{}, el('b',{textContent:c.att.absent}), 'Absences'), el('div',{}, el('b',{textContent:c.att.late}), 'Times late'), el('div',{}, el('b',{textContent:c.missing}), 'Missing assignments')),
+    el('div',{class:'sign'}, el('span',{textContent:'Principal'}), el('span',{textContent:'Parent / guardian'})))));
 }
 
 /* ---------- start ---------- */
